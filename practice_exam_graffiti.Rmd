@@ -136,6 +136,9 @@ Drop duplicated reports.
 # Filter out duplicated values.
 graffiti <- graffiti %>%
   filter(is_dup_flag == FALSE)
+
+# copy sub graffiti to use point analysis
+graffitiSub <- graffiti
 ```
 
 ### Census dataset
@@ -454,6 +457,115 @@ ggplot(quint, aes(q, dens)) +
   labs(x = "5 quintiles (1 = Low, 5 = High)", y = "Reports rate per km²",
        title = "Graffiti density per each variable's 5 quintiles")
 ```
+
+### Extra) Point pattern analysis
+
+#### Question : Are these points distributed in a random way or is there some sort of pattern (uniform or clustered)?
+
+Data cleaning for point pattern anlysis
+```{r}
+sfShapeClip <- sfShape %>%
+  erase_water(area_threshold = 0.9)  # tigris 함수: 바다/만 부분 제거
+
+# filtering graffiti
+graffiti_in <- graffiti %>%
+  st_filter(st_union(sfShape)) %>%
+  mutate(x = st_coordinates(.)[, 1], y = st_coordinates(.)[, 2]) %>%
+  distinct(x, y, opened, .keep_all = TRUE) # Remove duplicated points
+
+# clipping 확인! 
+tm_shape(sfShapeClip) +
+  tm_polygons(fill_alpha = 0.5)+
+tm_shape(graffiti_in) +
+  tm_dots(fill = "blue", size=0.1)
+```
+
+#### 1. Kernel Density Estimation
+test for CSR by comparing the observed and expected counts and using a test 
+가설 검증위해??
+
+
+```{r}
+library('spatstat')
+
+# now set a window as the shape boundary
+win   <- as.owin(st_union(sfShape))
+g.ppp <- ppp(graffiti_in$x, graffiti_in$y, window = win) %>%
+  rescale(3280.833, "km")
+
+g.uni <- unique(g.ppp)
+
+
+
+# window <- as.owin(sfShape)
+# plot(window)
+# 
+# #create a sp object
+# graffitiSub<- graffitiSub %>%
+#   as(., 'Spatial')
+# 
+# graffitiSub
+# 
+# #create a ppp object
+# graffitiSub.ppp <- ppp(x=graffitiSub@coords[,1],
+#                           y=graffitiSub@coords[,2],
+#                           window=window)
+# 
+g.ppp %>%
+  density(., sigma=500) %>%
+  plot()
+```
+#### 2. Ripley’s K
+test for CSR
+
+```{r}
+sum(duplicated(g.ppp)) 
+
+K <- g.ppp %>%
+  Kest(., correction="border") %>%
+  plot()
+
+# we can also extract the plot into a dataframe
+Kval <- as.data.frame(Kest(g.ppp, correction = "Ripley"))
+```
+#### 3. Density-based spatial clustering of applications with noise: DBSCAN
+
+Where in our area of interest the clusters are occurring. 
+
+```{r}
+library(fpc)
+library(sp)
+
+#first check the coordinate reference system of the Harrow spatial polygon:
+st_geometry(sfShapeClip)
+```
+```{r}
+# Convert to sp object
+gSp <- graffiti_in %>%
+  as(., 'Spatial')
+
+
+#first extract the points from the spatial points data frame
+graffitiPoints <- gSp %>%
+  coordinates(.)%>%
+  as.data.frame()
+
+#now run the dbscan analysis
+db <- graffitiPoints %>%
+  fpc::dbscan(.,eps = 700, MinPts = 4)
+
+#now plot the results
+plot(db, graffitiPoints, main = "DBSCAN Output", frame = F)
+# plot(sfShapeClip$geometry, add=T)
+```
+
+
+
+### Extra) Spatial autocorrelation
+
+#### Question : How (dis)similar are our values assigned to geographic units across geographic space
+
+
 
 ## Critical Review
 
