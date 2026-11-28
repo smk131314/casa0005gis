@@ -556,7 +556,7 @@ db <- graffitiPoints %>%
 
 #now plot the results
 plot(db, graffitiPoints, main = "DBSCAN Output", frame = F)
-# plot(sfShapeClip$geometry, add=T)
+plot(sfShapeClip$geometry, add=T)
 ```
 
 
@@ -565,6 +565,179 @@ plot(db, graffitiPoints, main = "DBSCAN Output", frame = F)
 
 #### Question : How (dis)similar are our values assigned to geographic units across geographic space
 
+#### Data cleaning
+```{r}
+library(sf)
+sfJoin <- sfShapeClip %>%
+  st_join(graffiti_in)
+
+points_sf_joined <- sfJoin%>%
+  mutate(n = lengths(st_intersects(., graffiti_in)))%>%
+  janitor::clean_names()%>%
+  #calculate area
+  mutate(area=st_area(.))%>%
+  #then density of the points per ward
+  mutate(density=n/area)%>%
+  #select density and some other variables 
+  dplyr::select(density, neighborhood, area, n, namelsad)
+```
+
+```{r}
+# Quick density map
+points_sf_joined<- points_sf_joined %>%                    
+  group_by(namelsad) %>%         
+  summarise(density = first(density),
+          namelsad= first(namelsad),
+          graffiticount= first(n))
+
+tm_shape(points_sf_joined) +
+    tm_polygons(
+      fill = "density",
+      fill.scale = tm_scale_intervals(
+        values = "brewer.blues",
+        style="jenks"),
+      # set the legend
+      fill.legend = tm_legend(title="Graffiti Density",
+                              title.size=0.85,
+                              size=0.8,
+                              # plot outside of the main map
+                              #explained below
+                              position=tm_pos_out("right", 
+                                                  "center",
+                                                  pos.v = "center")))
+```
+
+#### Weight matrix
+```{r}
+library(spdep)
+
+#First calculate the centroids of all Wards in SF
+coordsW <- points_sf_joined%>%
+  st_centroid()%>%
+  st_geometry()
+  
+plot(coordsW,axes=TRUE)
+```
+```{r}
+#create a neighbours list
+LWard_nb <- points_sf_joined %>%
+  poly2nb(., queen=T)
+
+summary(LWard_nb)
+
+#plot them
+plot(LWard_nb, st_geometry(coordsW), col="red")
+#add a map underneath
+plot(points_sf_joined$geometry, add=T)
+
+```
+```{r}
+Lward.lw <- LWard_nb %>%
+  nb2listw(., style="C", zero.policy = TRUE)
+
+
+I_LWard_Global_Density <- points_sf_joined %>%
+  pull(density) %>%
+  as.vector()%>%
+  moran.test(., Lward.lw)
+
+I_LWard_Global_Density
+```
+#### Geary's C
+```{r}
+C_LWard_Global_Density <- 
+  points_sf_joined %>%
+  pull(density) %>%
+  as.vector()%>%
+  geary.test(., Lward.lw)
+
+C_LWard_Global_Density
+```
+#### Getis Ord
+
+```{r}
+G_LWard_Global_Density <- 
+  points_sf_joined %>%
+  pull(density) %>%
+  as.vector()%>%
+  globalG.test(., Lward.lw)
+
+G_LWard_Global_Density
+
+```
+#### Other variables
+```{r}
+censusShapeClip <- sfShapeClip %>%
+  left_join(census, by = c("GEOIDFQ" = "GEO_ID")) %>%
+  mutate(area_km2 = ALAND / 1e6,
+         pop_density = population / area_km2) %>%
+  drop_na()
+
+Datatypelist <- censusShapeClip %>%
+  clean_names() %>%
+  st_drop_geometry()%>%
+  summarise_all(class) %>%
+  pivot_longer(everything(), 
+               names_to="All_variables", 
+               values_to="Variable_class")
+
+Datatypelist
+```
+```{r}
+# I_LWard_Local_Poverty <- censusShapeClip %>%
+#   arrange(pct_poverty)%>%
+#   pull(pct_poverty) %>%
+#   as.vector()%>%
+#   localmoran(., Lward.lw)%>%
+#   as_tibble()
+# 
+# points_sf_joined <- points_sf_joined %>%
+#   arrange(gss_code)%>%
+#   mutate(GCSE_LocIz = as.numeric(I_LWard_Local_GCSE$Z.Ii))
+# 
+# tm_shape(points_sf_joined) +
+#     tm_polygons(
+#       fill = "GCSE_LocIz",
+#       fill.scale = tm_scale_intervals(values = "brewer.br_bg",
+#                                       midpoint = "NA",
+#                                       style = "fixed",
+#                                       breaks=breaks1),
+#        fill.legend = tm_legend(title="Local Moran's I, GCSE Scores",
+#                               title.size=0.85,
+#                               size=0.8,
+#                               # plot outside of the main map
+#                               #explained below
+#                               position=tm_pos_out("right", 
+#                                                   "center",
+#                                                   pos.v = "center")))
+# 
+# G_LWard_Local_GCSE <- LondonWardsMerged %>%
+#   dplyr::arrange(GSS_CODE)%>%
+#   dplyr::pull(average_gcse_capped_point_scores_2014) %>%
+#   as.vector()%>%
+#   localG(., Lward.lw)
+# 
+# points_sf_joined <- points_sf_joined %>%
+#   dplyr::arrange(gss_code)%>%
+#   dplyr::mutate(GCSE_LocGiz = as.numeric(G_LWard_Local_GCSE))
+# 
+# 
+# tm_shape(points_sf_joined) +
+#     tm_polygons(
+#       fill = "GCSE_LocGiz",
+#       fill.scale = tm_scale_intervals(values = "brewer.br_bg",
+#                                       midpoint = "NA",
+#                                       style = "fixed",
+#                                       breaks=breaks1),
+#        fill.legend = tm_legend(title="Gi*, GCSE Scores",
+#                               title.size=0.85,
+#                               size=0.8,
+#                               # plot outside of the main map
+#                               #explained below
+#                               position=tm_pos_out("right", 
+#                                                   "center",
+#                                                   pos.v = "center")))
+```
 
 
 ## Critical Review
