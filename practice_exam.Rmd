@@ -1,0 +1,505 @@
+---
+title: 'student number: 24215757'
+output:
+  html_document:
+    df_print: paged
+---
+
+## Originality declaration
+
+I, [**Seungmin Kim**], confirm that the work presented in this assessment is my own. Where information has been derived from other sources, I confirm that this has been indicated in the work.
+
+## Initial project scope
+
+- **Background** : In 2004, San Francisco ceased its graffiti removal efforts on private property, shifting the responsibility to property owners who are required to take action within 30 days or risk a \$500 penalty. A group of local business owners is growing increasingly frustrated with the expenses associated with the ongoing removal of graffiti. In this report, I will analyze potential factors that may contribute to the prevalence of graffiti in order to advocate to city officials for proactive measures.
+
+- **Research questions** :
+
+  - For San Francisco in 2023:
+
+    - Where and when does graffiti tend to be concentrated?
+    - What socio-economic factors are associated with it?
+
+- **An evaluation of research datasets** :
+
+  - **Graffiti points** - <https://data.sfgov.org/City-Infrastructure/Graffiti/vg6y-3pcr>
+    - Exported on 3 November 2025 (**20251103)**
+    - Based on the **311 Cases**
+    - As the data are based on reports, they may not be fully accurate (e.g. graffiti that is never reported).
+    - Contains duplicate reports (source: <https://sfdigitalservices.gitbook.io/dataset-explainers/311-cases>)
+  - **American Community Household Survey** - <https://data.census.gov/cedsci/advanced>
+    - **5Y2023**
+    - Based on 5-year estimates, so results should be interpreted with caution (**2019–2023**).
+  - **Census tract spatial data** - <https://www.census.gov/cgi-bin/geo/shapefiles/>
+    - 2023 boundaries, to match the census data.
+    - After exploring the options, used **tigris package** tracts() to download a census tract shapefile: `tracts()` : <https://rdrr.io/cran/tigris/man/tracts.html>
+
+- **An explanation of the data wrangling I intend to undertake** :
+
+  - The study period is the single year 2023.
+  - Loading and cleaning data.
+  - Clean
+  - Filter
+  - Join
+  - Align coordinate reference systems (CRS): all layers projected to **EPSG:2227** (NAD83 / California zone 3 (ftUS))
+
+- **Plan** :
+
+  1.  Data loading
+  2.  Data wrangling
+      1.  Clean
+      2.  Filter
+      3.  Join
+      4.  Set CRS
+  3.  Analysis
+      1.  Where and when does graffiti tend to be concentrated
+      2.  What socio-economic factors are associated with it?
+
+- **Constraints around the data** :
+
+  - Because the graffiti data are based on reports, some incidents may go unreported; the counts reflect reports rather than actual occurrences (reporting bias).
+  - **Temporal mismatch: the graffiti data cover 2023, whereas the census estimates cover 2019–2023.**
+  - The 2019–2023 period spans the entire COVID-19 pandemic. The 5-year estimates are averages of pooled samples, so variables affected by COVID-19 should be interpreted with caution. Because 5-year averages are used, sharp changes in any single year are not immediately reflected.
+  - When converting the census data, the top-coded (highest) interval was simply converted to a number (e.g. 250,000+ to 250000).
+
+## Data wrangling
+
+### Data
+
+Due to the large file sizes, the data are stored in a local directory. The source links are listed above.
+
+### Load packages
+
+```{r}
+library(tidyverse)
+library(sf)
+library(janitor)
+library(dplyr)
+library(tmap)
+library(tigris)
+library(ggplot2)
+```
+
+### Loading and exploration
+
+### Graffiti dataset
+
+- Filtered by `Opened` years = 2023
+- Select columns : CaseID, Status, Category, Request Type, Neighborhood, Point
+- Check for duplicate reports and drop duplicated cases
+- Set CRS
+
+```{r}
+# Load graffiti data
+tempGraffiti <- read_csv("data/graffiti/Graffiti_20251103.csv") %>%
+  clean_names()
+
+# Convert `opened` column to Date type, It is for filtering
+tempGraffiti <- tempGraffiti %>%
+  mutate(opened_dt = parse_date_time(opened, orders = c("mdy IMS p", "mdy HMS", "mdy HM", "mdy")),
+         opened    = as_date(opened_dt))
+
+# To check if there are 'duplicated' reports.
+tempGraffiti %>%
+  filter(year(opened) == 2023) %>%
+  filter(str_detect(status_notes, regex("duplicate", ignore_case = TRUE))) %>%
+  count(status_notes, sort = TRUE)
+
+# filter, select columns
+graffiti <- tempGraffiti %>%
+  select(case_id, opened,opened_dt, status_notes, category, request_type, neighborhood, point) %>%
+  filter(year(opened) == 2023) %>%
+  # Add boolean column to show whether it is duplicated report or not.
+  mutate(is_dup_flag = if_else(
+    str_detect(status_notes, regex("duplicate", ignore_case = TRUE)),
+    TRUE,              
+    FALSE,             
+    missing = FALSE
+  )) %>%
+  # Convert to sf and set correct CRS
+  st_as_sf(wkt = "point", crs = 4326) %>%      
+  st_transform(., 2227) %>%    # CRS: California zone 3 
+  # Remove empty geometry
+  filter(!st_is_empty(point))                  
+
+```
+
+Check how many reports are duplicated.
+
+```{r}
+sum(graffiti$is_dup_flag == TRUE) # There are 9862 duplicate cases.
+```
+
+Drop duplicated reports.
+
+```{r}
+# Filter out duplicated values.
+graffiti <- graffiti %>%
+  filter(is_dup_flag == FALSE)
+```
+
+### Census dataset
+
+- Cleaning data :
+  - Convert missing values annotation to NA
+  - Drop any non-numeric characters for numeric columns (e.g. -, \*\*, +)
+    - `parse_number()`
+    - Convert the highest interval to numeric (e.g. 250,000+ to 250000)
+- Used table :
+  - S0101 (age and sex), S1101 (households), S1501 (education), S1701 (poverty), S1901 (income), S2701 (health insurance)
+- Select columns
+- Set CRS : 2227
+
+```{r}
+# Annotation information from : https://www.census.gov/data/developers/data-sets/acs-1year/notes-on-acs-estimate-and-annotation-values.html
+acs_na <- c("", "NA", "NULL", "null", "-", "(X)", "N", "**", "***")
+marginOrErrorColsRegex = "^S\\d{4}_C\\d{2}_\\d{3}M$"
+estimateAndMoeColsRegex = "^S\\d{4}_C\\d{2}_\\d{3}[EM]$"
+
+# Load data and dropping any non-numeric characters 
+educationData <- read_csv("data/graffiti/Educational Attainment/ACSST5Y2023.S1501-Data.csv",
+                          locale = locale(encoding = "latin1"),
+                          na = acs_na) %>%
+                  slice(-1) %>%  # Remove column label row
+                  mutate(across(matches(marginOrErrorColsRegex), \(x) if_else(x == "*****", "0", x)),  # MOE "*****" → 0
+                         across(matches(estimateAndMoeColsRegex), parse_number))                      # "250,000+" → 250000
+
+ageAndSexData <- read_csv("data/graffiti/Age and Sex/ACSST5Y2023.S0101-Data.csv",
+                          locale = locale(encoding = "latin1"),
+                          na = acs_na) %>%
+                  slice(-1) %>%
+                  mutate(across(matches(marginOrErrorColsRegex), \(x) if_else(x == "*****", "0", x)),
+                         across(matches(estimateAndMoeColsRegex), parse_number))   
+
+incomeData <- read_csv("data/graffiti/Income in the Past 12 Months (in 2023 Inflation-Adjusted Dollars)/ACSST5Y2023.S1901-Data.csv",
+                          locale = locale(encoding = "latin1"),
+                          na = acs_na) %>%
+                  slice(-1) %>%
+                  mutate(across(matches(marginOrErrorColsRegex), \(x) if_else(x == "*****", "0", x)),
+                         across(matches(estimateAndMoeColsRegex), parse_number))                    
+
+householdData <- read_csv("data/graffiti/Households and Families/ACSST5Y2023.S1101-Data.csv",
+                          locale = locale(encoding = "latin1"),
+                          na = acs_na) %>%
+                  slice(-1) %>%
+                  mutate(across(matches(marginOrErrorColsRegex), \(x) if_else(x == "*****", "0", x)),
+                          across(matches(estimateAndMoeColsRegex), parse_number))  
+povertyData <- read_csv("data/graffiti/Poverty Status in the Past 12 Months/ACSST5Y2023.S1701-Data.csv",
+                        locale = locale(encoding = "latin1"),
+                        na = acs_na) %>%
+                  slice(-1) %>%
+                  mutate(across(matches(marginOrErrorColsRegex), \(x) if_else(x == "*****", "0", x)),
+                          across(matches(estimateAndMoeColsRegex), parse_number))
+healthInsuranceData <- read_csv("data/graffiti/Selected Characteristics of Health Insurance Coverage in the United States/ACSST5Y2023.S2701-Data.csv",
+                                locale = locale(encoding = "latin1"),
+                                na = acs_na) %>%
+                        slice(-1) %>%
+                        mutate(across(matches(marginOrErrorColsRegex), \(x) if_else(x == "*****", "0", x)),
+                          across(matches(estimateAndMoeColsRegex), parse_number))
+```
+
+Select columns and Join data with `GEO_ID` column
+
+```{r}
+# Total population
+population <- ageAndSexData %>%
+  select(GEO_ID,
+         population = S0101_C01_001E)
+
+# Households
+household <- householdData %>%
+  select(GEO_ID,
+         households    = S1101_C01_001E,
+         pct_renter    = S1101_C01_019E,   # Total households Renter-occupied housing units (%)
+         pct_multiunit = S1101_C01_016E,   # Total households with 2-or-more-unit structures (%)
+         pct_alone     = S1101_C01_013E,   # Householder living alone
+         fhh           = S1101_C04_001E,   # Total households with Female householder, no spouse present, family household
+         fhh_kids_pct  = S1101_C04_005E)   # Total Female households with own children of the householder under 18 years (%)
+
+education <- educationData %>%
+  select(GEO_ID,
+         pct_hs_25p     = S1501_C02_014E,  # 25 years and over with High school graduate or higher (%)
+         pct_lt_hs_1824 = S1501_C02_002E,  # 18 to 24 years with Less than high school graduate(%)
+         pct_ba_25p     = S1501_C02_015E) %>%  # 25 years and over with Bachelor's degree or higher (%)
+  mutate(pct_lt_hs_25p = 100 - pct_hs_25p)
+
+poverty <- povertyData %>%
+  select(GEO_ID,
+         pct_poverty      = S1701_C03_001E,  # Population for whom poverty status is determined (%)
+         pct_poverty_1834 = S1701_C03_007E,  # poverty between 18 to 34 years (%)
+         labor_force      = S1701_C01_027E,  # poverty status with Civilian labor force 16 years and over
+         unemployed       = S1701_C01_031E) %>%  # Unemployed
+  mutate(unemp_rate = 100 * unemployed / labor_force)
+
+income <- incomeData %>%
+  select(GEO_ID,
+         med_hh_inc = S1901_C01_012E,      # Households Median income (dollars)
+         inc_lt10k  = S1901_C01_002E,      # Households Less than $10,000
+         inc_10_15k = S1901_C01_003E,      # $10,000 to $14,999
+         inc_15_25k = S1901_C01_004E) %>%  # $15,000 to $24,999
+  mutate(pct_inc_lt25k = inc_lt10k + inc_10_15k + inc_15_25k) %>%
+  select(GEO_ID, med_hh_inc, pct_inc_lt25k)
+
+insurance <- healthInsuranceData %>%
+  select(GEO_ID,
+         pct_uninsured = S2701_C05_001E)   # Percent Uninsured (%)
+
+
+# Join all census data
+census <- population %>%
+  left_join(household,  by = "GEO_ID") %>%
+  left_join(education, by = "GEO_ID") %>%
+  left_join(poverty, by = "GEO_ID") %>%
+  left_join(income, by = "GEO_ID") %>%
+  left_join(insurance, by = "GEO_ID")
+```
+
+### Spatial data
+
+- Filter Study area : *San Francisco*.
+- Exclude the Farallon Islands
+- Set CRS to 2227
+
+```{r}
+# Use tracts() to Download a Census tracts shapefile 
+# tracts() : https://rdrr.io/cran/tigris/man/tracts.html
+sfShape <- tracts(state = "06", county = "075", year = 2023, cb = TRUE) %>%
+  filter(TRACTCE != "980401") %>%  # Exclude 'The Farallones'
+  st_transform(2227)
+
+# Check study area map
+qtm(sfShape)
+```
+
+### Join
+
+- Join census data with spatial data.
+
+  - Add area (km²) and population density columns
+
+- Join graffiti data with spatial data
+
+  - Add rate per 1,000 people and density per km² columns
+
+```{r}
+# Join census data with shape
+censusShape <- sfShape %>%
+  left_join(census, by = c("GEOIDFQ" = "GEO_ID")) %>%
+  mutate(area_km2 = ALAND / 1e6,
+         pop_density = population / area_km2)
+
+# check not joined data
+# censusShape %>%
+#   filter(is.na(population))
+# sum(is.na(censusShape$population))
+
+
+# Join graffiti counts with shape
+graffitiContained <- censusShape %>%
+  mutate(graffiti_n = lengths(st_contains(., graffiti))) %>% # count where censusShape contains the graffiti point
+  mutate(rate_1k  = 1000 * graffiti_n / population, # rate per 1000 people
+         dens_km2 = graffiti_n / area_km2)  # Per km2
+```
+
+## Analysis
+
+1.  Where and when does graffiti tend to be concentrated?
+
+2.  What socio-economic factors are associated with it?
+
+### When does graffiti tend to be concentrated?
+
+**Note: this reflects when graffiti is reported rather than when it occurs.**
+
+Monthly distribution
+
+```{r}
+graffiti %>%
+  st_drop_geometry() %>%
+  count(month = floor_date(opened, "month")) %>%
+  ggplot(aes(month, n)) +
+  geom_line() + geom_point() +
+  scale_x_date(date_labels = "%b", date_breaks = "1 month") +
+  labs(x = NULL, y = "Reports", title = "Monthly graffiti reports for 2023")
+
+```
+
+```{r}
+g_time <- graffiti %>%
+  st_drop_geometry() %>%
+  mutate(wday = wday(opened_dt, label = TRUE, week_start = 1),
+         hour = hour(opened_dt))
+
+p_wday <- g_time %>% count(wday) %>%
+  ggplot(aes(wday, n)) + geom_col() + labs(x = NULL, y = "Reports", title = "Day of the week")
+
+p_hour <- g_time %>% count(hour) %>%
+  ggplot(aes(hour, n)) + geom_col() + labs(x = "Hour", y = "Reports", title = "Hour")
+```
+
+```{r}
+# Which day of the week?
+p_wday
+```
+
+```{r}
+p_hour
+```
+
+### Where does graffiti tend to be concentrated?
+
+```{r}
+# Total report counts
+ggplot(graffitiContained) +
+    geom_sf(aes(fill = cut_number(graffiti_n, 5)), color = "white", linewidth = 0.1) +
+    scale_fill_brewer(palette = "Reds") +
+    labs(title = "Number of reports") + theme_void()
+```
+
+```{r}
+# Rates per km2
+ggplot(graffitiContained) +
+  geom_sf(aes(fill = cut_number(dens_km2, 5)), color = "white", linewidth = 0.1) +
+  scale_fill_brewer(palette = "Reds") +
+  labs(title = "Reports rate per km²") + theme_void()
+```
+
+```{r}
+# Rates per 1000 population
+ggplot(graffitiContained) +
+    geom_sf(aes(fill = cut_number(rate_1k, 5)), color = "white", linewidth = 0.1) +
+    scale_fill_brewer(palette = "Reds") +
+    labs(title = "Reports rate per 1000 population") + theme_void()
+```
+
+```{r}
+# Hotspots independent of tract boundaries (hexagonal grid)
+hex <- st_make_grid(sfShape, cellsize = 1000, square = FALSE) %>%   # 1000 ft ≈ 300 m
+  st_as_sf() %>%
+  st_filter(sfShape) %>%
+  mutate(n = lengths(st_intersects(., graffiti)))
+
+ggplot() +
+  geom_sf(data = sfShape, fill = "grey95", color = "grey80", linewidth = 0.1) +
+  geom_sf(data = filter(hex, n > 0), aes(fill = n), color = NA) +
+  scale_fill_viridis_c(option = "inferno", direction = -1, trans = "sqrt") +
+  labs(fill = "reports", title = "Reports by hexagonal grid (approx. 300 m)") + theme_void()
+```
+
+Top 15 neighbourhoods by number of reports.
+
+```{r}
+graffiti %>%
+  st_drop_geometry() %>%
+  count(neighborhood, sort = TRUE) %>%
+  mutate(share = n / sum(n)) %>%
+  slice_head(n = 15) %>%
+  ggplot(aes(n, fct_reorder(neighborhood, n))) +
+  geom_col() +
+  geom_text(aes(label = scales::percent(share, 0.1)), hjust = -0.1, size = 3) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Number of reports", y = NULL, title = "Top 15 neighbourhoods by reports")
+```
+
+### What socio-economic factors are associated with it?
+
+```{r}
+variables <- c(
+  pop_density      = "Population Density (population/km²)",
+  pct_multiunit    = "Households with 2-or-more-unit structures (%)",
+  pct_renter       = "Renter-occupied households (%)",
+  pct_alone        = "Households Living alone (%)",
+  pct_poverty      = "Poverty Rate (%)",
+  pct_poverty_1834 = "Poverty rate, aged 18–34 (%)",
+  unemp_rate       = "Unemployment rate (%)",
+  med_hh_inc       = "Households Median income ($)",
+  pct_inc_lt25k    = "Households Less than $25,000 (%)",
+  pct_lt_hs_25p    = "25 years and over with Less than high school graduate (%)",
+  pct_lt_hs_1824   = "18 to 24 years with Less than high school graduate (%)",
+  pct_ba_25p       = "25 years and over with Bachelor's degree or higher (%)",
+  pct_uninsured    = "Uninsured Rate (%)"
+)
+
+# Summarise descriptive stats
+graffitiContained %>%
+  st_drop_geometry() %>%
+  select(graffiti_n, rate_1k, dens_km2, all_of(names(variables))) %>%
+  pivot_longer(everything()) %>% # long data
+  group_by(name) %>%
+  summarise(n = sum(!is.na(value)),
+            mean = mean(value, na.rm = TRUE), sd = sd(value, na.rm = TRUE),
+            min = min(value, na.rm = TRUE), median = median(value, na.rm = TRUE),
+            max = max(value, na.rm = TRUE)) %>%
+  mutate(label = coalesce(variables[name], name), .before = 1,
+         across(where(is.numeric), \(x) round(x, 2)))
+```
+
+Each variable is divided into quintiles, and the graffiti density and report rate are calculated for each quintile from the summed totals.
+
+```{r}
+# Divide each variable into quintiles and calculate density and rate for each quintile based on summed totals.
+quint <- map_dfr(names(variables), \(v) {
+  graffitiContained %>% st_drop_geometry() %>%
+    filter(!is.na(.data[[v]])) %>%
+    mutate(q = ntile(.data[[v]], 5)) %>%
+    group_by(q) %>%
+    summarise(dens = sum(graffiti_n) / sum(area_km2),
+              rate = 1000 * sum(graffiti_n) / sum(population), .groups = "drop") %>%
+    mutate(var = variables[[v]])
+})
+
+ggplot(quint, aes(q, dens)) +
+  geom_col() +
+  facet_wrap(~ var, scales = "free_y", ncol = 4) +
+  labs(x = "5 quintiles (1 = Low, 5 = High)", y = "Reports rate per km²",
+       title = "Graffiti density per each variable's 5 quintiles")
+```
+
+## Critical Review
+
+### Interpretation of results
+
+**When is graffiti concentrated?**
+
+These patterns describe when graffiti is **reported**, not when it is created.
+
+- **Month:** Reports stay fairly steady from January to July at about 7,000–7,700 a month. They peak in August and September and then fall sharply in November and December. The late-summer peak may reflect longer daylight and more people outdoors. The year-end drop is large enough that it could also come from administrative factors, such as holiday staffing or changes in how cases were logged. It should therefore not be read as a real seasonal fall in graffiti without further checks, for example comparing with 2022 and 2024.
+- **Day of week:** Reports are highest on Monday and fall steadily through the week. Saturday and Sunday have roughly half the Monday volume. This fits a pattern where graffiti created over the weekend is reported when people return to work and businesses reopen.
+- **Hour:** Almost no reports arrive between midnight and 6am. Reports rise sharply from 7am, peak at around 10am and decline after 4pm. Together with the weekly pattern, this suggests reporting is driven by commuting and business hours. Graffiti itself is more likely to be created at night, so the timing data say more about **who reports and when** than about offending behaviour.
+
+**Where is graffiti concentrated?**
+
+- **Counts and density:** Graffiti is strongly concentrated in the north-east and centre of the city. The highest-density tracts are in the Mission, South of Market, the Tenderloin and the Haight. Density per km² ranges from 0 to about 17,500, with a median of about 540, so a small number of tracts account for a disproportionate share of reports. The western residential districts (Sunset, Richmond) and the southern tracts mostly fall in the lowest two quintiles.
+- **Neighbourhoods:** The Mission alone accounts for 16.1% of all reports, and the top three neighbourhoods (Mission, Haight Ashbury, South of Market) account for roughly 28%.
+- **Hexagonal grid:** Aggregating to \~300 m hexagons removes the influence of tract boundaries. It shows that hotspots form **linear corridors** rather than whole neighbourhoods. The clearest are a north–south corridor through the Mission, a cluster around Haight Street, and the area along Market Street towards the Tenderloin and Chinatown. These are mixed-use commercial streets with ground-floor shopfronts, high footfall and transit, which suggests that commercial land use and visibility, rather than residential characteristics, are central to the pattern.
+- **Choice of measure:** The rate per 1,000 residents gives a misleading picture. Tracts with very few residents, such as Golden Gate Park, fall in the highest class: the maximum is about 45,900 per 1,000 against a median of 50. Many graffiti-heavy areas are commercial, with small resident populations, so residents are a poor denominator. **Density per km² is therefore used as the main measure**, and the per-capita rate is treated only as a supplementary measure.
+
+**Which socio-economic factors are associated with graffiti?**
+
+The quintile comparison shows three groups of variables:
+
+1.  **Clear positive association (urban form):** Graffiti density rises steadily with **population density**, from about 200 to about 3,100 reports per km² between the lowest and highest quintiles. It also rises with the share of **multi-unit housing**, **renter-occupied households** and **people living alone**. This needs care, because population density and graffiti density are both divided by area, which partly builds in a mechanical correlation.
+2.  **Weak or non-linear association (deprivation):** The **poverty rate**, the share of **households earning under \$25,000** and the **uninsured rate** show only modest increases. For poverty, renting, multi-unit housing and living alone, the peak is in the **fourth** quintile rather than the fifth, an inverted-U shape. One possible explanation is that the fourth quintile captures dense, mixed-use corridors such as the Mission and the Haight. The most extreme tracts may be more residential or institutional. This should be tested rather than assumed.
+3.  **No clear association:** **Median household income**, **unemployment**, **poverty among 18–34-year-olds** and **low educational attainment** show no consistent pattern. The only clear signal from education is that tracts with the lowest share of degree holders have markedly lower density.
+
+Overall, graffiti appears more closely linked to **dense, renter-dominated, mixed-use urban form** than to income or deprivation as such. Many of these variables are correlated with each other (poverty, renting and density tend to be high in the same tracts). Without a multivariate model, the separate contribution of each factor cannot be identified, and the associations described here are not causal. ACS variables also describe **residents**, whereas graffiti in commercial corridors is likely driven by visitors and passers-by. Adding zoning or land-use data would allow commercial activity to be tested directly.
+
+## Conclusion
+
+This report examined where and when graffiti was reported in San Francisco in 2023, and which neighbourhood characteristics are associated with it.
+
+**Where and when:** Reports are highly concentrated in space. A few mixed-use commercial corridors in the Mission, the Haight, South of Market and along Market Street account for a disproportionate share. The Mission alone accounts for 16% of reports. Reports peak in late summer and on Mondays, and are made mainly during business hours. This indicates that reporting follows the working week, and that graffiti made at weekends is reported when businesses reopen.
+
+**Socio-economic factors:** Graffiti density is most clearly associated with population density, multi-unit housing, renting and single-person households. These are markers of dense, central, mixed-use areas. Associations with income, unemployment and education are weak or inconsistent. The results therefore do not support the view that graffiti is mainly a problem of deprived neighbourhoods. They point instead to busy commercial streets where visibility and footfall are high.
+
+**Implications for the business owners' case:** Under the current policy, the cost of removal falls on property owners, and the findings suggest this burden is **geographically concentrated** on businesses along a small number of corridors. This gives business owners a case to ask the city to:
+
+- target **proactive removal or cost-sharing** at the identified hotspot corridors, rather than spreading resources evenly across the city;
+- schedule removal crews **early in the week**, when reports peak, to shorten how long graffiti stays visible;
+- consider prevention measures suited to commercial streets, such as commissioned murals, anti-graffiti coatings and lighting.
+
+**Limitations and next steps:** The findings are descriptive. They rely on reported cases, which may under-represent some areas, and on 2019–2023 ACS estimates, which do not match the 2023 study year. Next steps would be to test spatial clustering formally, to fit a multivariate model of graffiti density that accounts for spatial autocorrelation, and to add land-use data so that the role of commercial activity can be measured directly.
+
+# AI declaration
+
+During the preparation of this work, the author used **Claude, Grammarly, DeepL** in order to **improve readability and language and check grammar and spelling**. After using this tool/service, the author reviewed and edited the content as needed and take full responsibility for the content of the publication.
