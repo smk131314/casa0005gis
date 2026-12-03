@@ -149,7 +149,7 @@ Now we are going to read in some data from the [London Data Store](https://data.
 ```{r echo=TRUE, message=FALSE, paged.print=TRUE}
 #read in some attribute data
 LondonWardProfiles <- read_csv("https://data.london.gov.uk/download/f33fb38c-cb37-48e3-8298-84c0d3cc5a6c/772d2d64-e8c6-46cb-86f9-e52b4c7851bc/ward-profiles-excel-version.csv", 
-                               col_names = TRUE, 
+                               col_names = TRUE,
                                locale = locale(encoding = 'Latin1'))
 ```
 
@@ -166,9 +166,9 @@ Datatypelist
 
 #### Cleaning the data as you read it in
 
-Examining the dataset as it is read in above, you can see that a number of fields in the dataset that should have been read in as numeric data, have actually been read in as character (text) data.
+Examining the dataset as it is read in above, you can see that a number of fields in the dataset that should have been read in **as numeric data, have actually been read in as character (text) data.**
 
-If you examine your data file, you will see why. In a number of columns where data are missing, rather than a blank cell, the values 'n/a' have been entered in instead. Where these text values appear amongst numbers, the software will automatically assume the whole column is text.
+If you examine your data file, you will see why. In a number of columns where data are missing, rather than a blank cell, the values '**n/a'** have been entered in instead. Where these text values appear amongst numbers, the software will automatically assume the whole column is text.
 
 To deal with these errors, we can force `read_csv` to ignore these values by telling it what values to look out for that indicate missing data
 
@@ -335,7 +335,7 @@ summary(model1)
 
 #### Interpreting and using the model outputs
 
-In running a regression model, we are effectively trying to test (disprove) our null hypothesis. If our null hypothesis was true, then we would expect our coefficients to = 0.
+In running a regression model, we are effectively trying to test (disprove) our null hypothesis. **If our null hypothesis was true, then we would expect our coefficients to = 0.**
 
 In the output summary of the model above, there are a number of features you should pay attention to:
 
@@ -356,10 +356,6 @@ In `r` the codes `***, **, **, .` are used to indicate significance. We generall
 #### broom
 
 The output from the linear regression model is messy and like all things R mess can be tidied, in this case with a broom! Or the package `broom` which is also party of the [package `tidymodels`](https://www.tidymodels.org/).
-
-```{r echo=FALSE, out.width = "450pt", fig.align='center', cache=FALSE, message=FALSE, results=FALSE}
-knitr::include_graphics('allisonhorst_images/broom_package.png')
-```
 
 Here let's load `broom` and tidy our output...you will need to either install `tidymodels` or `broom`. The `tidy()` function will just make a tibble or the statistical findings from the model!
 
@@ -442,6 +438,8 @@ For a confounding variable it must be:
 **However**, in our work, if our independent variables are correlated we might remove the one that has least influence on the model to resolve this situation.
 
 For details on regression diagnostics see [testing the assumptions of linear regression](https://people.duke.edu/~rnau/testing.htm#:~:text=The%20dependent%20and%20independent%20variables,need%20to%20be%20normally%20distributed.)
+
+TODO: Keep do practical from Below!!
 
 ### Assumptions Underpinning Linear Regression
 
