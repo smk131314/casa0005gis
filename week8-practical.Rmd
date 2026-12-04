@@ -187,10 +187,10 @@ LondonWardProfiles <- read_csv("https://data.london.gov.uk/download/ward-profile
 Or download it from the [London data store](https://data.london.gov.uk/dataset/ward-profiles-and-atlas) and read it in...it's the ward Profiles excel download.
 
 ```{r}
-LondonWardProfiles <- read_csv("prac7_data/ward-profiles-excel-version.csv", 
-                               na = c("", "NA", "n/a"), 
-                               locale = locale(encoding = 'Latin1'), 
-                               col_names = TRUE)
+# LondonWardProfiles <- read_csv("prac7_data/ward-profiles-excel-version.csv", 
+#                                na = c("", "NA", "n/a"), 
+#                                locale = locale(encoding = 'Latin1'), 
+#                                col_names = TRUE)
 ```
 
 ```{r eval=FALSE}
@@ -445,7 +445,7 @@ TODO: Keep do practical from Below!!
 
 ### Assumption 1 - There is a linear relationship between the dependent and independent variables
 
-The best way to test for this assumption is to plot a scatter plot similar to the one created earlier. It may not always be practical to create a series of scatter plots, so one quick way to check that a linear relationship is probable is to look at the frequency distributions of the variables. If they are normally distributed, then there is a good chance that if the two variables are in some way correlated, this will be a linear relationship.
+The best way to test for this assumption is to plot a scatter plot similar to the one created earlier. It may not always be practical to create a series of scatter plots, so one quick way to check that a linear relationship is probable is to look at the frequency distributions of the variables. If they are **normally distributed**, then there is a good chance that if the two variables are in some way correlated, this will be a linear relationship.
 
 For example, look at the frequency distributions of our two variables earlier:
 
@@ -498,8 +498,7 @@ ggplot(LonWardProfiles, aes(x=median_house_price_2014)) +
 
 We would describe this as a [not normal and/or positively 'skewed'](https://en.wikipedia.org/wiki/Skewness) distribution, i.e. there are more observations towards the lower end of the average house prices observed in the city, however there is a long tail to the distribution, i.e. there are a small number of wards where the average house price is very large indeed.
 
-```{r echo=FALSE, out.width = "300pt", fig.align='center', cache=FALSE, message=FALSE, results=FALSE}
-knitr::include_graphics('allisonhorst_images/not_normal.png')
+```         
 ```
 
 If we plot the raw house price variable against GCSE scores, we get the following scatter plot:
@@ -634,8 +633,7 @@ Examining the output above, it is clear that including median house price into o
 
 But do our two explanatory variables satisfy the no-multicoliniarity assumption? If not and the variables are highly correlated, then we are effectively double counting the influence of these variables and overstating their explanatory power.
 
-```{r echo=FALSE, out.width = "450pt", fig.align='center', cache=FALSE, message=FALSE, fig.cap="Word anatomy of multicollinearity. Source: [What the Heck is Multicollinearity?, Andrew Ozbun](https://medium.com/geekculture/what-the-heck-is-multicollinearity-c5582ddbb2f7)"}
-knitr::include_graphics('prac8_images/multicollinearity_explain.png')
+```{}
 ```
 
 To check this, we can compute the product moment correlation coefficient between the variables, using the `corrr()` pacakge, that's part of `tidymodels`. In an ideal world, we would be looking for something less than a 0.8 correlation
@@ -897,10 +895,18 @@ slag_dv_model2_queen <- lagsarlm(average_gcse_capped_point_scores_2014 ~ unautho
 #what do the outputs show?
 tidy(slag_dv_model2_queen)
 
+
+```
+
+```{r}
 #glance() gives model stats but this need something produced from a linear model
 #here we have used lagsarlm()
 glance(slag_dv_model2_queen)
 
+
+```
+
+```{r}
 t<-summary(slag_dv_model2_queen)
 
 sum(t$residuals)
@@ -1159,7 +1165,7 @@ LonWardProfiles%>%
 
 What if instead of fitting one line to our cloud of points, we could fit several depending on whether the Wards we were analysing fell into some or other group. What if the relationship between attending school and achieving good exam results varied between inner and outer London, for example. Could we test for that? Well yes we can - quite easily in fact.
 
-If we colour the points representing Wards for Inner and Outer London differently, we can start to see that there might be something interesting going on. Using 2011 data (as there are not the rounding errors that there are in the more recent data), there seems to be a stronger relationship between absence and GCSE scores in Outer London than Inner London. We can test for this in a standard linear regression model.
+**If we colour the points representing Wards for Inner and Outer London differently, we can start to see that there might be something interesting going on.** Using 2011 data (as there are not the rounding errors that there are in the more recent data), there seems to be a stronger relationship between absence and GCSE scores in Outer London than Inner London. We can test for this in a standard linear regression model.
 
 ```{r, message=FALSE, cache=FALSE}
 p <- ggplot(LonWardProfiles, 
@@ -1173,7 +1179,7 @@ Dummy variables are always **categorical** data (inner or outer London, or red /
 Let's try it!
 
 ```{r, message=FALSE, cache=FALSE}
-#first, let's make sure R is reading our InnerOuter variable as a factor
+#first, let's make sure R is reading our InnerOuter variable as a factor(categorical)
 #see what it is at the moment...
 
 Datatypelist <- LonWardProfiles %>%
@@ -1382,7 +1388,7 @@ AIC is calculated using the:
 - number of independent variables
 - maximum likelihood estimate of the model (how well the model reproduces the data).
 
-The lower the value the better the better the model fit is, see [scribbr](https://www.scribbr.com/statistics/akaike-information-criterion/)if you want to know more here..although this is enough to get you through most situations.
+**The lower the value the better the better the model fit** is, see [scribbr](https://www.scribbr.com/statistics/akaike-information-criterion/)if you want to know more here..although this is enough to get you through most situations.
 
 Coefficient ranges can also be seen for the other variables and they suggest some interesting spatial patterning. To explore this we can plot the GWR coefficients for different variables. Firstly we can attach the coefficients to our original dataframe - this can be achieved simply as the coefficients for each ward appear in the same order in our spatial points dataframe as they do in the original dataframe.
 
