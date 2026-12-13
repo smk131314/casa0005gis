@@ -65,6 +65,24 @@ REMOVE: TODO
 Answering these questions will help you refine your **specific research questions and your analysis plan**. With this you can write out your **initial project scope.**
 :::
 
+- **\<답 해야할 것!!\>**
+
+- If you intend to propose a variation of the original question (e.g. selecting a specific year of data to analyse), this must be based on appropriate reasoning and clearly stated.
+
+- A brief background to the topic.
+
+- A research question and/or hypothesis.
+
+- An evaluation of your research datasets.
+
+- An explanation of additional data that you might have sourced for your analysis (it is not a requirement to source additional data).
+
+- An explanation of the data wrangling you intend to undertake.
+
+- A justified plan for the spatial data analysis that will be required.
+
+- You may also wish to identify any **constraints** around the data you have been instructed to analyse or obvious omissions from the set task that could limit what will be produced in this short project. These could relate to spatial or temporal limitations in the dataset, what you decide is reasonable to analyse or anything else that is relevant.
+
 ### 1.1.1 Data exploration
 
 ```{r}
@@ -78,7 +96,7 @@ REMOVE: TODO
 
 - [ ] Think about how you are reading data into R. Look at csv to help you decide on best way to read into R. What do you notice about NAs?
 
-- [ ] file path, 위치 명시!! 50MB 이상은 링크 포함 하기!!
+- [ ] file URL 명시!! 50MB 이상은 링크(URL) 출처 포함 하기!!
 
 - [ ] Check the class of columns (character, numeric, etc). Are your coordinates numeric?
 
@@ -91,7 +109,7 @@ REMOVE: TODO
 
 ```{r}
 # Load data
-# file path, 위치 명시!! 50MB 이상은 링크 포함 하기!!
+# file URL, 위치 명시!! 50MB 이상은 링크 포함 하기!!
 
 # data <- read_csv("path", na=c(""))
 
@@ -133,6 +151,7 @@ REMOVE: TODO
 REMOVE: TODO
 
 - [ ] Explain: **Methods** that I want to use (2가지만!!) / ex) clustering analysis 으로 5가지 area 찾은 다음 → 그 지역으로 regression 하는 방법 (2가지 method사용)
+- [ ] State **assumptions** and describe **limitations**.
 :::
 
 # 2. Data processing
@@ -179,6 +198,7 @@ REMOVE: TODO
 - [ ] Ensure that you use plots and maps wisely. They should be used to help build your narrative and communicate key results. Please don’t just plot everything!
 - [ ] EX you can select queen;s case \~\~\~ method \> **explain** why you selected .. 왜 적절한지 설명!!
 - [ ] **한계, 못한 거 등등 항상 mention 하기!!!** ex. regression autocorrelation\~\~
+- [ ] You must explain, and justify the analysis and decisions / What is a justification? \>\> A reason for doing something or support for your decision
 - [ ] Methods: (2가지만 쓰기!! 3XX)
   - **Detecting spatial patterns** - points
 
@@ -216,6 +236,7 @@ REMOVE: TODO
 REMOVE: TODO
 
 - [ ] ...
+- [ ] Saying what the interesting output shows (but not literally everything), ideally with a story not an automated list.
 :::
 
 ## 4.2 Critical Reflection (Discussion)
@@ -264,11 +285,11 @@ After using this tool/service, the author reviewed and edited the content as nee
 | **Example factors:** fully explained code, logical structure of arguments/points, appropriate style, there are no outstanding questions or ambiguities
 | (Explanation between chunks of code is needed to walk the reader through your work. **Explain what you are doing and why.**)
 
-- [ ] **GitHub (commit, submit 문제 있는지 확인!)**
+- [ ] **GitHub (commit, submit 문제 있는지 확인!) / push 중간중간 꼭!** (e.g. once per hour)
 
 - [ ] 리뷰
 
-- [ ] 1. 시간 계획 plan → **timer** 재기!!
+- [ ] 1. 시간 계획 plan → **timer** 재기!! (In the time you have, **prioritise** good solid analysis tailored **to answering your research question** over elaborate approaches that produce lots of results that don’t directly contribute to answering your research question.)
 
   - 1 hour for **data exploration**
 
@@ -286,7 +307,7 @@ After using this tool/service, the author reviewed and edited the content as nee
 
 - [ ] 4.AI declare 문장 쓰기 !! 각 패러그래프에 AI 사용 쓰기 (ex. I used AI for finding **policy**)
 
-- [ ] 한계, 못한 거 등등 항상 mention 하기!!! ex. regression autocorrelation\~\~
+- [ ] 한계, 못한 거 등등 항상 mention 하기!!! ex. regression autocorrelation\~\~ / State **assumptions** and describe **limitations**.
 
 - [ ] **REMOVE:** 표시한 섹션 지우기!!
 
