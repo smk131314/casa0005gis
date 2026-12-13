@@ -17,37 +17,224 @@ date: `r format(Sys.time(), '%d %B, %Y')`
 
 ## 1.1 Background
 
+| REMOVE: BEFORE SUBMIT!
+| 🎯 There is a well-crafted narrative framing the research within related local or global events, facts, policies and literature.
+| **Example factors:** a detailed background considering relevant policies and literature, a developed narrative.
+
+::: {#Checklists}
+REMOVE: TODO
+
+- [ ] **Reading instructions**
+
 - [ ] 문제 간략 요약
 
-- [ ] 관련 Policy 찾기!
+- [ ] 관련 **Policy** 찾기! (ex. \~\~\~) (최근 관련 policy 찾는데 AI 활용가능! AI 쓴 문단에 꼭 표시!!
+
+- [ ] **Data bias** 꼭 고려!!!
 
 - [ ] ...
 
-## 1.2 Question
+- [ ] Download the datasets
 
-**Question**:
+- [ ] Read any **metadata** – where does it come from? Any inherent biases in the way data is collected?
 
-**Hypothesis**:
+- [ ] Look at what the datasets contains – variable names
+
+- [ ] Look at what the datasets contains – spatial extent & distribution (can open & explore quickly in QGIS)
+
+- [ ] 몇 년도 데이터인지, 어떤 컬럼인지, …. fully 설명하기
+
+- [ ] What is the **CRS** of your different datasets? Do you need to re-project any? **(Local CRS 있으면 쓰기!!,** (US feet 주의하기!!!)**)**
+
+- [ ] Are there **NA** values? How will this influence your analysis?
+
+  - [ ] (ex. numeric data 가 character 로 읽히는 경우 피하기! Double check!)
+
+  - [ ] lat, lon (spatial data) 도 **NA** 확인!!
+
+  - [ ] ...
+
+- [ ] Notice any **biases** in the data as you explore? / Who collected the data - will they have any **bias** (e.g. remember gerrymandering / using data for a )
+
+- [ ] What are the limitations of the data? How will this influence the interpretation of my results?
+
+- [ ] After looking at the given datasets, do you think you need anything else? What might be useful?
+
+- [ ] **constraints!! (**error .. 이빅션문제 ex) outside of new york..)
+
+Answering these questions will help you refine your **specific research questions and your analysis plan**. With this you can write out your **initial project scope.**
+:::
+
+### 1.1.1 Data exploration
+
+```{r}
+# Load packages
+library(tidyverse)
+
+```
+
+::: {}
+REMOVE: TODO
+
+- [ ] Think about how you are reading data into R. Look at csv to help you decide on best way to read into R. What do you notice about NAs?
+
+- [ ] file path, 위치 명시!! 50MB 이상은 링크 포함 하기!!
+
+- [ ] Check the class of columns (character, numeric, etc). Are your coordinates numeric?
+
+- [ ] If you need to **reproject** data, you can use the `sf` package function `st_transform()`
+
+- [ ] Dates 컬럼 포맷! 확인! handling! (**Dates** can take many formats in different datasets! Remember the tools you have available, e.g.
+
+  `filter(str_detect(executed_date, "2020"))`
+:::
+
+```{r}
+# Load data
+# file path, 위치 명시!! 50MB 이상은 링크 포함 하기!!
+
+# data <- read_csv("path", na=c(""))
+
+```
+
+## 1.2 **Research** Question
+
+| 🎯 The research question is expertly formed and linked to the background.
+| **Example factors:** creative/original, logical question considering the background, informed by literature/policies (considered in background), realistic given the time available
+| REMOVE: BEFORE SUBMIT!
+
+::: {#checklist2}
+REMOVE: TODO
+
+- [ ] Research Question : week 9 수업 자료 참고! / Spatial analysis 로 풀 수 있는 질문인가? 바로 analysis 가능할만큼 specific 한가?
+- [ ] ...
+- [ ] 
+
+<!-- -->
+
+- **Bad question:** "Where are good places for a new park?"
+
+- **Good question:** "Where are the residential areas with the highest population of children under 10 that are more than a half-mile walk from an existing park and are on city-owned vacant land?"
+:::
+
+**Research Question**: \~\~\~
+
+**Hypothesis**: \~\~\~
+
+(***null hypothesis***): (ex. there is *no* relationship between exam scores and other observed variables across London.)
 
 ## 1.3 Plan
 
-- [ ] Explain: Methods that I want to use
+| REMOVE: BEFORE SUBMIT!
+| 🎯 An expertly constructed and logical plan.
+| **Example factors:** complete and logical evaluation of research data, creativity in planned data wrangling and/or selection/combination of methods. Justification for assumptions, use of literature and consideration of limitations which might go beyond generic methodology limitations (i.e. be specific to the combination of methods and data).
 
-# 2. Data Preparing
+::: {}
+REMOVE: TODO
+
+- [ ] Explain: **Methods** that I want to use (2가지만!!) / ex) clustering analysis 으로 5가지 area 찾은 다음 → 그 지역으로 regression 하는 방법 (2가지 method사용)
+:::
+
+# 2. Data processing
 
 ## 2.1 Data Loading and exploration
 
+| REMOVE: BEFORE SUBMIT!
+| 🎯 Data is loaded expertly with taught methods, columns are checked for their type, relevant summary statistics are presented with clear explanations and relevance to the question / topic.
+| **Example factors:** expert use of taught tools, summary statistics add meaning to the task and might have been used to further refine the question or topic (i.e. are not just random additions or summaries of all columns), all aspects of the data have been considered (e.g. CRS, column types etc).
+
+::: {}
+REMOVE: TODO
+
+- [ ] file path, 위치 명시!! 50MB 이상은 링크 포함 하기!!
+
+- [ ] ...
+:::
+
 ## 2.2 Data Wrangling
 
-# 3. Data Analysis
+| REMOVE: BEFORE SUBMIT!
+| 🎯 Data is wrangled expertly and there are no major issues or minor issues.
+| **Example factors:** correct spatial operations, correct joins, correct CRSs, data is normalised, final table only contains relevant columns. Where any issues have arisen they are clearly explained and understood with an appropriate resolution proposed. The marker has no or very few minor suggestions for improvement.
 
-## 3.1 Methods (?)
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+:::
+
+# 3. GIS Analysis
+
+## 3.1 Methods (?) (적절한 method 맞게 이름 바꾸기: ex. Spatial autocorrelation
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 Methods are entirely appropriate, superbly explained and likely go beyond the taught material in some regard. There is justification for decisions. Only minor issues might be present and these have been explained.
+| **Example factors:** engaging explanations and justification of methods, self-taught content or some method that extends the taught content - this could be a small addition (e.g. spatially omitted covariate)
+
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+- [ ] **Map** 하나 꼭 넣기!!
+- [ ] Ensure that you use plots and maps wisely. They should be used to help build your narrative and communicate key results. Please don’t just plot everything!
+- [ ] EX you can select queen;s case \~\~\~ method \> **explain** why you selected .. 왜 적절한지 설명!!
+- [ ] **한계, 못한 거 등등 항상 mention 하기!!!** ex. regression autocorrelation\~\~
+- [ ] Methods: (2가지만 쓰기!! 3XX)
+  - **Detecting spatial patterns** - points
+
+  - **Spatial autocorrelation** – similar values
+
+  - **Explaining spatial patterns** - regression
+:::
+
+## 3.2 Map
+
+::: {}
+REMOVE: TODO
+
+- [ ] Analysis Methods 관련된 map!! 정보 충분히 담고 있는 하나면 충분!!/ title, legend(참고용..)
+:::
+
+```{r}
+# Change the labels (tm_layout())
+# Add a compass (tm_compass())
+# Add a scalebar (tm_scalebar())
+# Add a credit to OSM/Airbnb (tm_credits())
+# To add legend (tm_legend())
+
+```
 
 # 4. Critical Review
 
 ## 4.1 Interpretation of results
 
+| REMOVE: BEFORE SUBMIT!
+| 🎯 Interpretations pull out the interesting or unusual aspects from the results in a seamless and focused narrative.
+| **Example factors include:** correct interpretations that have local relevance (e.g. compared to policy or literature), engaging narrative through relevant results
+
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+:::
+
 ## 4.2 Critical Reflection (Discussion)
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 There is a seamless narrative with critical reflection on the project.
+| **Example factors:** there is an engaging and critical discussion of the question, analysis and topic. There is some reference and critical comparison to literature and/or policy.
+
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+- [ ] Discussion \> output 이랑 literature, policy \~\~ 언급하기
+- [ ] **데이터 bias 언급!!**
+- [ ] **Constraints**
+- [ ] **한계, 못한 거 등등 fully 다루지 못한거 다시 mention 하기!!!** ex. regression autocorrelation\~\~
+:::
+
+**Constraints**?:
 
 # AI declaration
 
@@ -61,4 +248,50 @@ After using this tool/service, the author reviewed and edited the content as nee
 
 # References
 
-- 
+- Blah blah link : [linked phrase](http://example.com)
+
+------------------------------------------------------------------------
+
+# ✅ TODO: CheckList before submission (REMOVE: this section before SUBMIT)
+
+| REMOVE: BEFORE SUBMIT!
+| **4. Visualisation proficiency and communication (25%)**
+| 🎯 **4.1 Visualisation**
+| Outputs are superb, they expertly communicate the intended information are creative and may indicate additional learning.
+| **Example factors:** no issues, clear and concise outputs, creativity of data / visualisation, independent learning, the quantity is sensible for the report
+| 🎯 **4.1 Communication**
+| Communication is superb. The writing or comments are clear across the entire the submission.
+| **Example factors:** fully explained code, logical structure of arguments/points, appropriate style, there are no outstanding questions or ambiguities
+| (Explanation between chunks of code is needed to walk the reader through your work. **Explain what you are doing and why.**)
+
+- [ ] **GitHub (commit, submit 문제 있는지 확인!)**
+
+- [ ] 리뷰
+
+- [ ] 1. 시간 계획 plan → **timer** 재기!!
+
+  - 1 hour for **data exploration**
+
+  - 2-3 hours for analysis
+
+  - 1 hour for visualisations
+
+  - 1 hour for interpretation and reflection
+
+- [ ] 2. Template 채워넣기 / 데이터 추가 …
+
+- [ ] 3. **Mark scheme** 이랑 비교!! \>\> AI 활용
+
+  - [ ] 과제 안내 자료 double check!!!
+
+- [ ] 4.AI declare 문장 쓰기 !! 각 패러그래프에 AI 사용 쓰기 (ex. I used AI for finding **policy**)
+
+- [ ] 한계, 못한 거 등등 항상 mention 하기!!! ex. regression autocorrelation\~\~
+
+- [ ] **REMOVE:** 표시한 섹션 지우기!!
+
+- [ ] Ensure data is included (unless oversized 50MB)
+
+- [ ] Git push! 제출! (Rmarkdown)
+
+- [ ] Moodle 에 pdf 제출!! (raw \*.rmd 그대로 워드에 복붙해서 pdf export!)
