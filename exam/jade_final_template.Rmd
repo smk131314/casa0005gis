@@ -15,27 +15,40 @@ date: `r format(Sys.time(), '%d %B, %Y')`
 
 # Start your response here
 
-# Initial project scope
+# 1. Initial project scope
 
 ## Background
+
+- [ ] 문제 간략 요약
+
+- [ ] 관련 Policy 찾기!
+
 ## Question
+
+**Question**:
+
+**Hypothesis**:
+
 ## Plan
 
+# 2. Data Preparing
 
-# Data loading, wrangling and pre-processing 
 ## Data Loading and exploration
 
 ## Data Wrangling
 
+# 3. Data Analysis
 
-# Data analysis
 ## Methods (?)
 
+# 4. Critical Review
 
-# Critical Review
 ## Interpretation of results
 
-## Critical reflection (Discussion)
+## Critical Reflection (Discussion)
 
+# AI declaration
+
+During the preparation of this work, the author used **Claude, Grammarly, DeepL** in order to **improve readability and language and check grammar and spelling**. After using this tool/service, the author reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 # References
