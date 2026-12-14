@@ -48,11 +48,9 @@ REMOVE: TODO
 
 - [ ] Are there **NA** values? How will this influence your analysis?
 
-  - [ ] (ex. numeric data 가 character 로 읽히는 경우 피하기! Double check!)
+  - [ ] (ex. numeric data(column)가 character 로 읽히는 경우 피하기! Double check!)
 
   - [ ] lat, lon (spatial data) 도 **NA** 확인!!
-
-  - [ ] ...
 
 - [ ] Notice any **biases** in the data as you explore? / Who collected the data - will they have any **bias** (e.g. remember gerrymandering / using data for a )
 
@@ -65,7 +63,9 @@ REMOVE: TODO
 Answering these questions will help you refine your **specific research questions and your analysis plan**. With this you can write out your **initial project scope.**
 :::
 
-- **\<답 해야할 것!!\>**
+짧게 주어진 질문 요약 here... paragraph 로 설명\~\~\~
+
+**답 해야할 것!!:**
 
 - If you intend to propose a variation of the original question (e.g. selecting a specific year of data to analyse), this must be based on appropriate reasoning and clearly stated.
 
@@ -83,13 +83,72 @@ Answering these questions will help you refine your **specific research question
 
 - You may also wish to identify any **constraints** around the data you have been instructed to analyse or obvious omissions from the set task that could limit what will be produced in this short project. These could relate to spatial or temporal limitations in the dataset, what you decide is reasonable to analyse or anything else that is relevant.
 
-### 1.1.1 Data exploration
+## 1.2 **Research** Question
 
-```{r}
-# Load packages
-library(tidyverse)
+| 🎯 The research question is expertly formed and linked to the background.
+| **Example factors:** creative/original, logical question considering the background, informed by literature/policies (considered in background), realistic given the time available
+| REMOVE: BEFORE SUBMIT!
 
-```
+::: {#checklist2}
+REMOVE: TODO
+
+- [ ] Research Question : week 9 수업 자료 참고! / geographical? 한 질문인지 확인!!/ Spatial analysis 로 풀 수 있는 질문인가? 바로 analysis 가능할만큼 specific 한가?
+- [ ] ...
+- [ ] Methods (point, autocorrelation, regression) 으로 답할 수 있는 질문.
+- [ ] Methods: (2가지만 쓰기!! 3XX)
+  - **Detecting spatial patterns** - points
+
+  - **Spatial autocorrelation** – similar values
+
+  - **Explaining spatial patterns** - spatial regression.
+
+<!-- -->
+
+- **Bad question:** "Where are good places for a new park?"
+
+- **Good question:** "Where are the residential areas with the highest population of children under 10 that are more than a half-mile walk from an existing park and are on city-owned vacant land?"
+:::
+
+**Research Question**: \~\~\~
+
+**Hypothesis**: \~\~\~
+
+(***null hypothesis***): (ex. there is *no* relationship between exam scores and other observed variables across London.) (ex. The null hypothesis that I am going to test empirically is that there is no relationship \* with points \* densities of community districts \* with other factors that across New York)
+
+## 1.3 Plan
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 An expertly constructed and logical plan.
+| **Example factors:** complete and logical evaluation of research data, creativity in planned data wrangling and/or selection/combination of methods. Justification for assumptions, use of literature and consideration of limitations which might go beyond generic methodology limitations (i.e. be specific to the combination of methods and data).
+
+::: {}
+REMOVE: TODO
+
+- [ ] Explain: **Methods** that I want to use (2가지만!!) / ex) clustering analysis 으로 5가지 area 찾은 다음 → 그 지역으로 regression 하는 방법 (2가지 method사용)
+- [ ] State **assumptions** and describe **limitations**.
+:::
+
+- Data
+
+  - What do i have
+  - What does it contain
+  - What are the NA values - do they matter
+  - Who collected the data - will they have any bias (e.g. remember gerrymandering / using data for a )
+  - Is there any accuracy information associated with the data - probably not
+  - What is the CRS - is that useful
+  - Do i need anything else or what might be useful
+
+- How will i wrangle the data (based on the previous points) to apply the methods
+
+- What are the **limitations** and **assumptions** (of either the data or the analysis)
+
+# 2. Data processing
+
+## 2.1 Data Loading and exploration
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 Data is loaded expertly with taught methods, columns are checked for their type, relevant summary statistics are presented with clear explanations and relevance to the question / topic.
+| **Example factors:** expert use of taught tools, summary statistics add meaning to the task and might have been used to further refine the question or topic (i.e. are not just random additions or summaries of all columns), all aspects of the data have been considered (e.g. CRS, column types etc).
 
 ::: {}
 REMOVE: TODO
@@ -108,67 +167,38 @@ REMOVE: TODO
 :::
 
 ```{r}
-# Load data
-# file URL, 위치 명시!! 50MB 이상은 링크 포함 하기!!
-
-# data <- read_csv("path", na=c(""))
+# Load packages
+library(tidyverse)
 
 ```
 
-## 1.2 **Research** Question
+```{r}
+# Load data
+sampleData <- read_csv(
+  "url",
+  locale = locale(encoding = "latin1"), #  specify Latin1 as encoding as there is a pound sign                                         (£) in one of the column headers
+  na = c("NA", "n/a"), # NA 데이터.. c("",..) 목록에 있는것들 R이 recognize 할수 있는 "not                              available " 데이터로 변경해줌!
+  skip = 2, # skip = n to skip the first n lines (csv col names heading 그대로 읽히는 경우                   filter 해주기!
+) %>%
+  clean_names() # turn them all into snake case
 
-| 🎯 The research question is expertly formed and linked to the background.
-| **Example factors:** creative/original, logical question considering the background, informed by literature/policies (considered in background), realistic given the time available
-| REMOVE: BEFORE SUBMIT!
+```
 
-::: {#checklist2}
-REMOVE: TODO
+Check class - added na argument in code above.
 
-- [ ] Research Question : week 9 수업 자료 참고! / Spatial analysis 로 풀 수 있는 질문인가? 바로 analysis 가능할만큼 specific 한가?
-- [ ] ...
-- [ ] 
+EXPLAIN what i am doing here - checking the variable type to make sure there are no character columns that should be numeric due to NAs
 
-<!-- -->
+```{r}
+#check all of the columns have been read in correctly
+Datatypelist <- sampleData %>%
+  summarise_all(class) %>%
+  pivot_longer(everything(),
+               names_to = "All_variables",
+               values_to = "Variable_class"
+  )
 
-- **Bad question:** "Where are good places for a new park?"
-
-- **Good question:** "Where are the residential areas with the highest population of children under 10 that are more than a half-mile walk from an existing park and are on city-owned vacant land?"
-:::
-
-**Research Question**: \~\~\~
-
-**Hypothesis**: \~\~\~
-
-(***null hypothesis***): (ex. there is *no* relationship between exam scores and other observed variables across London.)
-
-## 1.3 Plan
-
-| REMOVE: BEFORE SUBMIT!
-| 🎯 An expertly constructed and logical plan.
-| **Example factors:** complete and logical evaluation of research data, creativity in planned data wrangling and/or selection/combination of methods. Justification for assumptions, use of literature and consideration of limitations which might go beyond generic methodology limitations (i.e. be specific to the combination of methods and data).
-
-::: {}
-REMOVE: TODO
-
-- [ ] Explain: **Methods** that I want to use (2가지만!!) / ex) clustering analysis 으로 5가지 area 찾은 다음 → 그 지역으로 regression 하는 방법 (2가지 method사용)
-- [ ] State **assumptions** and describe **limitations**.
-:::
-
-# 2. Data processing
-
-## 2.1 Data Loading and exploration
-
-| REMOVE: BEFORE SUBMIT!
-| 🎯 Data is loaded expertly with taught methods, columns are checked for their type, relevant summary statistics are presented with clear explanations and relevance to the question / topic.
-| **Example factors:** expert use of taught tools, summary statistics add meaning to the task and might have been used to further refine the question or topic (i.e. are not just random additions or summaries of all columns), all aspects of the data have been considered (e.g. CRS, column types etc).
-
-::: {}
-REMOVE: TODO
-
-- [ ] file path, 위치 명시!! 50MB 이상은 링크 포함 하기!!
-
-- [ ] ...
-:::
+Datatypelist
+```
 
 ## 2.2 Data Wrangling
 
@@ -179,8 +209,28 @@ REMOVE: TODO
 ::: {}
 REMOVE: TODO
 
+- [ ] correct spatial operations
+- [ ] correct joins
+- [ ] correct CRSs (Find from <https://epsg.io/6538>)
+- [ ] data is normalised, final table only contains relevant columns.
 - [ ] ...
 :::
+
+Check the coordinates on this website for the csv - <https://www.latlong.net/>. Looks like the are in WGS84. Convert csv to sf object the map
+
+Missing values for coordiates thrown an error so i need to filter them out...
+
+```{r}
+points <- evictions_points %>%
+  # also possible to use something like drop_na(Longitdue, Latitude)
+  filter(Longitude < 0 & Latitude > 0) %>%
+  st_as_sf(.,
+           coords = c("Longitude", "Latitude"),
+           crs = 4326
+  )
+```
+
+64214 features now from 71,040 in the original dataset.
 
 # 3. GIS Analysis
 
@@ -199,13 +249,11 @@ REMOVE: TODO
 - [ ] EX you can select queen;s case \~\~\~ method \> **explain** why you selected .. 왜 적절한지 설명!!
 - [ ] **한계, 못한 거 등등 항상 mention 하기!!!** ex. regression autocorrelation\~\~
 - [ ] You must explain, and justify the analysis and decisions / What is a justification? \>\> A reason for doing something or support for your decision
-- [ ] Methods: (2가지만 쓰기!! 3XX)
-  - **Detecting spatial patterns** - points
-
-  - **Spatial autocorrelation** – similar values
-
-  - **Explaining spatial patterns** - regression
 :::
+
+Explain \~\~\~
+
+Steps ...
 
 ## 3.2 Map
 
@@ -224,7 +272,7 @@ REMOVE: TODO
 
 ```
 
-# 4. Critical Review
+# 4. Review
 
 ## 4.1 Interpretation of results
 
@@ -239,7 +287,9 @@ REMOVE: TODO
 - [ ] Saying what the interesting output shows (but not literally everything), ideally with a story not an automated list.
 :::
 
-## 4.2 Critical Reflection (Discussion)
+EXPLAIN (state) what you output shows.. you might do this in conjunction with the analysis so a separate section isn't always needed....For example...Ripley's K shows X, which means X and so now i will progress with DBSCAN because....
+
+## 4.2 Reflection (Discussion)
 
 | REMOVE: BEFORE SUBMIT!
 | 🎯 There is a seamless narrative with critical reflection on the project.
@@ -249,13 +299,40 @@ REMOVE: TODO
 REMOVE: TODO
 
 - [ ] ...
-- [ ] Discussion \> output 이랑 literature, policy \~\~ 언급하기
+- [ ] Discussion \> **output** 이랑 **literature**, **policy** \~\~ 언급하기
 - [ ] **데이터 bias 언급!!**
 - [ ] **Constraints**
 - [ ] **한계, 못한 거 등등 fully 다루지 못한거 다시 mention 하기!!!** ex. regression autocorrelation\~\~
 :::
 
 **Constraints**?:
+
+**Discuss:**
+
+- Evictions can be complicated as it is likely these include **NO FAULT** evictions - where the landlord wants to remove the tenant for no fault. This year New York have to moved to a good cause eviction - meaning there must be a cause to actually evict someone. How might this influence our data?
+
+- Whilst we have looked at point data we haven't considered the number of housing units in each area.
+
+  - Might we expect more evictions in an area with more housing?
+  - And as our min points or distance is set for the whole study area how will this influence our results?
+  - What other methods allow the distance parameter to vary?....<https://cran.r-project.org/web/packages/dbscan/vignettes/hdbscan.html>
+  - If we were to do spatial autocorrleation we would need to create some sort of rate, see: <https://council.nyc.gov/data/evictions/#>:\~:text=The%20dataset%20is%20updated%20daily,addresses%20are%20cleaned%2C%20click%20here.
+
+- Why might the results be important (e.g. the question say....New York City wish to conduct a study that aims to prevent people being evicted)
+
+- What other work might this inform
+
+- E.g. now i have clusters, could i extract the community districts and then look at some other data (e.g. census data) to explore factors that might influence evictions?
+
+- Could i compare years? re-do this for 2019 - are the clusters in different parts if the city? Why might that be?
+
+- How could i do spatial auto correlation on this? What would that show?
+
+- Have you answered your research question, yes, no probably maybe!
+
+Notes
+
+**do not just just stop and say there are clusters...** think about what it means or what other analysis you could do What would the client (New York City) be happy with from the analysis The exam is timed and you need to tactically score across all criteria - do not spend 4 hours trying to make something perfect. Get the basics down first then make parts better -
 
 # AI declaration
 
@@ -307,11 +384,11 @@ After using this tool/service, the author reviewed and edited the content as nee
 
 - [ ] 4.AI declare 문장 쓰기 !! 각 패러그래프에 AI 사용 쓰기 (ex. I used AI for finding **policy**)
 
-- [ ] 한계, 못한 거 등등 항상 mention 하기!!! ex. regression autocorrelation\~\~ / State **assumptions** and describe **limitations**.
+- [ ] 한계, 못한 거 등등 항상 mention 하기!!! ex. regression autocorrelation\~\~
 
 - [ ] **REMOVE:** 표시한 섹션 지우기!!
 
-- [ ] Ensure data is included (unless oversized 50MB)
+- [ ] Ensure data is included (unless oversized **50MB**, **gitignore**!!!)
 
 - [ ] Git push! 제출! (Rmarkdown)
 
