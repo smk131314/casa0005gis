@@ -182,6 +182,14 @@ sampleData <- read_csv(
 ) %>%
   clean_names() # turn them all into snake case
 
+
+# st_read() for shp file..
+
+# ... Load all data here
+
+
+# Plot 확인 (?)
+
 ```
 
 Check class - added na argument in code above.
@@ -330,10 +338,6 @@ REMOVE: TODO
 
 - Have you answered your research question, yes, no probably maybe!
 
-Notes
-
-**do not just just stop and say there are clusters...** think about what it means or what other analysis you could do What would the client (New York City) be happy with from the analysis The exam is timed and you need to tactically score across all criteria - do not spend 4 hours trying to make something perfect. Get the basics down first then make parts better -
-
 # AI declaration
 
 During the preparation of this work, the author used **Claude, Grammarly, DeepL** for:
@@ -366,7 +370,7 @@ After using this tool/service, the author reviewed and edited the content as nee
 
 - [ ] 리뷰
 
-- [ ] 1. 시간 계획 plan → **timer** 재기!! (In the time you have, **prioritise** good solid analysis tailored **to answering your research question** over elaborate approaches that produce lots of results that don’t directly contribute to answering your research question.)
+- [ ] 1. 시간 계획 plan → **timer** 재기!! (In the time you have, **prioritise** good solid analysis tailored **to answering your research question** over elaborate approaches that produce lots of results that don’t directly contribute to answering your research question.) (**Get the basics down first then make parts better** )
 
   - 1 hour for **data exploration**
 
