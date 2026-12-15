@@ -140,6 +140,8 @@ REMOVE: TODO
 
 - How will i wrangle the data (based on the previous points) to apply the methods
 
+  - 
+
 - What are the **limitations** and **assumptions** (of either the data or the analysis)
 
 # 2. Data processing
@@ -222,6 +224,7 @@ REMOVE: TODO
 - [ ] correct joins
 - [ ] correct CRSs (Find from <https://epsg.io/6538>)
 - [ ] data is normalised, final table only contains relevant columns.
+- [ ] **Subsetting/Clipping:** Extracting only the data within your specific area of interest to improve performance.
 - [ ] ...
 :::
 
