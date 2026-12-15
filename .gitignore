@@ -4,5 +4,7 @@
 .Ruserdata
 
 /data
+/prac7_data
 
 .DS_Store
+rosm.cache
