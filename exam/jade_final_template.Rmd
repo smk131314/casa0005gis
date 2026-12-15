@@ -197,6 +197,7 @@ Check class - added na argument in code above.
 EXPLAIN what i am doing here - checking the variable type to make sure there are no character columns that should be numeric due to NAs
 
 ```{r}
+# Check the class of columns (character, numeric, etc). Are your coordinates numeric?
 #check all of the columns have been read in correctly
 Datatypelist <- sampleData %>%
   summarise_all(class) %>%
