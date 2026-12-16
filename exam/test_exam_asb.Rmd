@@ -1,0 +1,1275 @@
+---
+title: 'student number: 24215757'
+author:
+- |
+    | Student number: 24215757
+date: "`r format(Sys.time(), '%X, %d %B, %Y')`"
+output: html_document
+---
+
+# Originality declaration
+
+I, [**Seungmin Kim**], confirm that the work presented in this assessment is my own. Where information has been derived from other sources, I confirm that this has been indicated in the work.
+
+date: `r format(Sys.time(), '%d %B, %Y')`
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Visualisation and communication 25%] Communication (A 70-100%)** - 문서 전체에 적용!
+| Communication is superb. The writing or comments are clear across the entire the submission.
+| **Example factors:** fully explained code, logical structure of arguments/points, appropriate style, there are no outstanding questions or ambiguities
+| ⚠️ **감점 포인트:** 일부 chunk 설명 없음 (B) / chunk 앞 설명이 짧아 분석 의도 불충분, 구조 비논리적 (C) / 코드 주석 거의 없음, 두서없는 글 (D)
+| 👉 **모든 chunk: 앞 = what + why / 코드 안 = 주석 / 뒤 = 결과가 보여주는 것**
+
+```{=html}
+<!--
+============================================================
+REMOVE: 템플릿 사용법 (제출 전 이 블록 통째로 삭제)
+------------------------------------------------------------
+1. 0번 "Settings" chunk 의 경로 / CRS / 컬럼명만 먼저 바꾸기
+2. 3장 Method 모듈 A / B / C 중 **2개만** 남기고 나머지 삭제
+   - A. Point pattern  : "점들이 뭉쳐 있나? 어디에?"      (points 만 있을 때)
+   - B. Autocorrelation: "rate 가 비슷한 지역끼리 모였나?" (polygon 값)
+   - C. Regression     : "무엇이 rate 를 설명하나?"        (census 변수 있을 때)
+   - 추천 조합: B + C (rate → Moran/LISA → OLS → 잔차 Moran → lag/error or GWR)
+               A + B (points → Ripley/DBSCAN → polygon count → LISA)
+3. 🔧 표시 = 시험 데이터에 맞게 반드시 바꿀 곳
+4. 1시간마다 commit + push!!
+5. 🎯 블럭 = mark scheme (A 기준 + 감점 포인트). 배점은 4개 영역 각 25%:
+   Initial project scope / Data processing / Methods+interpretation+criticality / Visualisation+communication
+   → 한 곳에 4시간 쓰지 말고 4개 영역 모두 고르게!
+============================================================
+-->
+```
+
+# 1. Initial project scope
+
+## 1.1 Background
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Initial project scope 25%] Background (A 70-100%)**
+| There is a well-crafted narrative framing the research within related local or global events, facts, policies and literature.
+| **Example factors:** a detailed background considering relevant policies and literature, a developed narrative.
+| ⚠️ **감점 포인트:** 과제 문장 그대로 다시 쓰기만 함 (C) / 관련 정책·사건 누락 (C) / 근거 없는 추측성 주장, generic 한 배경 (D)
+
+::: {#Checklists}
+REMOVE: TODO
+
+- [ ] **Reading instructions**
+
+- [ ] 문제 간략 요약
+
+- [ ] 관련 **Policy** 찾기! (ex. \~\~\~) (최근 관련 policy 찾는데 AI 활용가능! AI 쓴 문단에 꼭 표시!!
+
+- [ ] **Data bias** 꼭 고려!!!
+
+- [ ] ...
+
+- [ ] Download the datasets
+
+- [ ] Read any **metadata** – where does it come from? Any inherent biases in the way data is collected?
+
+- [ ] Look at what the datasets contains – variable names
+
+- [ ] Look at what the datasets contains – spatial extent & distribution (can open & explore quickly in QGIS)
+
+- [ ] 몇 년도 데이터인지, 어떤 컬럼인지, …. fully 설명하기
+
+- [ ] What is the **CRS** of your different datasets? Do you need to re-project any? **(Local CRS 있으면 쓰기!!,** (US feet 주의하기!!!)**)**
+
+- [ ] Are there **NA** values? How will this influence your analysis?
+
+  - [ ] (ex. numeric data(column)가 character 로 읽히는 경우 피하기! Double check!)
+
+  - [ ] lat, lon (spatial data) 도 **NA** 확인!!
+
+- [ ] Notice any **biases** in the data as you explore? / Who collected the data - will they have any **bias** (e.g. remember gerrymandering / using data for a )
+
+- [ ] What are the limitations of the data? How will this influence the interpretation of my results?
+
+- [ ] After looking at the given datasets, do you think you need anything else? What might be useful?
+
+- [ ] **constraints!! (**error .. 이빅션문제 ex) outside of new york..)
+
+Answering these questions will help you refine your **specific research questions and your analysis plan**. With this you can write out your **initial project scope.**
+
+- [ ] (추가) 관련 **literature** 1-2개 (mark scheme A: policy + literature)
+:::
+
+🔧 (주어진 질문 요약) [Client] has appointed me to investigate [topic] in [study area] ...
+
+- **Context / policy:** ...
+- **Why space matters:** ...
+
+**답 해야할 것!!:**
+
+- If you intend to propose a variation of the original question (e.g. selecting a specific year of data to analyse), this must be based on appropriate reasoning and clearly stated.
+
+- A brief background to the topic.
+
+- A research question and/or hypothesis.
+
+- An evaluation of your research datasets.
+
+- An explanation of additional data that you might have sourced for your analysis (it is not a requirement to source additional data).
+
+- An explanation of the data wrangling you intend to undertake.
+
+- A justified plan for the spatial data analysis that will be required.
+
+- You may also wish to identify any **constraints** around the data you have been instructed to analyse or obvious omissions from the set task that could limit what will be produced in this short project. These could relate to spatial or temporal limitations in the dataset, what you decide is reasonable to analyse or anything else that is relevant.
+
+## 1.2 Research Question
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Initial project scope 25%] Question (A 70-100%)**
+| The research question is expertly formed and linked to the background.
+| **Example factors:** creative/original, logical question considering the background, informed by literature/policies (considered in background), realistic given the time available
+| ⚠️ **감점 포인트:** 6시간 안에 못 할 질문 (B) / 뻔한 관계만 묻는 질문, 너무 넓거나 좁음 (C) / **spatial dimension 없는 질문**, background 와 연결 안 됨 (D)
+
+::: {#checklist2}
+REMOVE: TODO
+
+- [ ] Research Question : week 9 수업 자료 참고! / geographical? 한 질문인지 확인!!/ Spatial analysis 로 풀 수 있는 질문인가? 바로 analysis 가능할만큼 specific 한가?
+- [ ] ...
+- [ ] Methods (point, autocorrelation, regression) 으로 답할 수 있는 질문.
+- [ ] Methods: (2가지만 쓰기!! 3XX)
+  - **Detecting spatial patterns** - Point Pattern Analysis
+    - e.g. “For any given London Borough, are the Blue Plaques within that borough **distributed randomly** or do they exhibit some kind of dispersed or clustered pattern?”
+  - **Spatial autocorrelation** – similar values
+    - e.g. "Are the values (in this case the density of blue plaques) **similar (or dissimilar)** across the wards of London"
+  - **Explaining spatial patterns** - spatial regression.
+    - e.g. "What are the factors that might lead to variation in Average GCSE point scores across the city?"
+
+<!-- -->
+
+- **Bad question:** "Where are good places for a new park?"
+
+- **Good question:** "Where are the residential areas with the highest population of children under 10 that are more than a half-mile walk from an existing park and are on city-owned vacant land?"
+
+- [ ] (추가) variation 을 제안한다면 (특정 연도 등) 이유를 명확히!
+:::
+
+**Research Question**: 🔧 e.g. *"Is the [rate of X] per [unit] spatially clustered across [study area] in [year], and which socio-economic factors are associated with it?"*
+
+**Hypothesis**: 🔧 e.g. *[X] rates are positively spatially autocorrelated, and are associated with [variable 1] and [variable 2].*
+
+**Null hypothesis**: 🔧 e.g. *[X] rates are randomly distributed across [study area] (complete spatial randomness) and there is no relationship between [X] rates and the observed variables.* / (ex. there is *no* relationship between exam scores and other observed variables across London.) (ex. The null hypothesis that I am going to test empirically is that there is no relationship \* with points \* densities of community districts \* with other factors that across New York)
+
+## 1.3 Plan
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Initial project scope 25%] Plan (A 70-100%)**
+| An expertly constructed and logical plan.
+| **Example factors:** complete and logical evaluation of research data, creativity in planned data wrangling and/or selection/combination of methods. Justification for assumptions, use of literature and consideration of limitations which might go beyond generic methodology limitations (i.e. be specific to the combination of methods and data).
+| ⚠️ **감점 포인트:** **why** 이 방법이 질문에 답하는지 설명 부족 (B) / data·method 나열만 하고 설명 없음, 주제와 무관한 generic method (C) / CRS, spatial extent 언급 없음 (D)
+| ✅ **B 기준 체크:** dataset 평가 = **CRS, collection methods, representation of groups** + wrangling + methods + limitations
+
+::: {}
+REMOVE: TODO
+
+- [ ] Explain: **Methods** that I want to use (2가지만!!) / ex) clustering analysis 으로 5가지 area 찾은 다음 → 그 지역으로 regression 하는 방법 (2가지 method사용)
+- [ ] State **assumptions** and describe **limitations**.
+:::
+
+- Data
+
+  - What do i have
+  - What does it contain
+  - What are the NA values - do they matter
+  - Who collected the data - will they have any bias (e.g. remember gerrymandering / using data for a )
+  - Is there any accuracy information associated with the data - probably not
+  - What is the CRS - is that useful
+  - Do i need anything else or what might be useful
+
+- How will i wrangle the data (based on the previous points) to apply the methods
+
+  - 
+
+- What are the **limitations** and **assumptions** (of either the data or the analysis)
+
+### Data evaluation
+
+| Dataset | Source / year | Format & CRS | Unit | Notes (NA, bias, accuracy) |
+|---------------|---------------|---------------|---------------|---------------|
+| 🔧 Points (e.g. incidents) | URL | csv, WGS84 (4326) | point | snapped/approximate locations? under-reporting? |
+| 🔧 Boundaries (e.g. MSOA) | URL | shp, BNG (27700) | polygon | MAUP |
+| 🔧 Census / attributes | URL | csv | polygon code | year mismatch with points? |
+| 🔧 Extra data (optional) | URL |  |  |  |
+
+### Wrangling plan
+
+1.  🔧 Read data, fix NAs (`na =`), clean column names, check column classes
+2.  Re-project everything to a local projected CRS (🔧 EPSG: ...) so distances / areas are in metres
+3.  Remove points with missing coordinates and duplicates; filter to [year / type]
+4.  Subset points and polygons to the study area
+5.  Count points per polygon with `st_intersects()` (not `st_join()`), then normalise as a rate (per 1,000 population) or density
+6.  Join census variables by area code; keep only relevant columns
+
+### Analysis plan (justified)
+
+- 🔧 **Method 1:** ... because ...
+- 🔧 **Method 2:** ... because ...
+
+### Assumptions and limitations
+
+- 🔧 Data: ...
+- 🔧 Method: ... (e.g. choice of weight matrix, MAUP, eps/MinPts choice)
+
+# 2. Data processing
+
+## 2.0 Packages and settings
+
+```{r packages, message=FALSE, warning=FALSE}
+# data handling
+library(tidyverse)
+library(janitor)
+library(here)
+library(fs)
+# spatial
+library(sf)
+library(sp)
+library(tmap)
+library(tmaptools)
+library(RColorBrewer)
+library(classInt)
+library(ggspatial)   # annotation_map_tile() basemap
+# point pattern
+library(spatstat)
+library(fpc)
+library(dbscan)
+# autocorrelation / regression
+library(spdep)
+library(spatialreg)
+library(broom)
+library(car)
+library(corrr)
+library(performance)
+library(spgwr)
+```
+
+```{r settings}
+# 🔧 ---- SETTINGS: change only this chunk first ----
+my_crs <- 27700            # 🔧 local projected CRS (UK = 27700, NYC = 6538 (m), SF = 7131 ...) - check units are metres!
+
+path_boundary  <- "data/boundary.shp"      # 🔧 study area polygons (e.g. MSOA / wards / tracts)
+path_outline   <- "data/outline.shp"       # 🔧 outer boundary (e.g. London) - delete if not needed
+path_points    <- "data/points.csv"        # 🔧 point data (csv with lon/lat)
+path_attribute <- "data/census.csv"        # 🔧 census / attribute table
+
+# Data larger than 50MB is NOT pushed to GitHub (.gitignore) - source URLs:
+# 🔧 points:    https://...
+# 🔧 boundary:  https://...
+# 🔧 census:    https://...
+```
+
+## 2.1 Data loading and exploration
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Data processing 25%] Loading and exploration (A 70-100%)**
+| Data is loaded expertly with taught methods, columns are checked for their type, relevant summary statistics are presented with clear explanations and relevance to the question / topic.
+| **Example factors:** expert use of taught tools, summary statistics add meaning to the task and **might have been used to further refine the question or topic** (i.e. are not just random additions or summaries of all columns), all aspects of the data have been considered (e.g. CRS, column types etc).
+| ⚠️ **감점 포인트:** summary plot 에 설명 없음 / 질문과 무관한 요약 (C) / **`setwd` 사용**, column type 미확인, summary statistics 없음 (D)
+
+::: {}
+REMOVE: TODO
+
+- [ ] Think about how you are reading data into R. Look at csv to help you decide on best way to read into R. What do you notice about NAs?
+
+- [ ] file URL 명시!! 50MB 이상은 링크(URL) 출처 포함 하기!!
+
+- [ ] Check the class of columns (character, numeric, etc). Are your coordinates numeric?
+
+- [ ] If you need to **reproject** data, you can use the `sf` package function `st_transform()`
+
+- [ ] Dates 컬럼 포맷! 확인! handling! (**Dates** can take many formats in different datasets! Remember the tools you have available, e.g.
+
+  `filter(str_detect(executed_date, "2020"))`
+
+- [ ] (추가) csv 를 먼저 열어보고 NA 표기 ("n/a", "", "-" ...) 확인 → `na =` 에 추가
+:::
+
+### Boundaries
+
+```{r load-boundary}
+# polygons of the study area, re-projected to the local CRS
+boundary <- st_read(path_boundary) %>%
+  st_transform(., my_crs) %>%
+  clean_names()
+
+outline <- st_read(path_outline) %>%
+  st_transform(., my_crs)
+
+st_crs(boundary)
+st_crs(boundary)$units     # must be "m" (not feet / degrees) for distances and areas
+qtm(boundary)
+```
+
+### Points
+
+```{r load-points, message=FALSE}
+points_raw <- read_csv(path_points,
+                       na = c("", "NA", "n/a"),            # 🔧  NA 데이터.. c("",..) 목록에 있는것들 R이 recognize 할수 있는 "not                              available " 데이터로 변경해줌!
+                       # skip = 2, # (Optional) skip = n to skip the first n lines (csv col names heading 그대로 읽히는 경우)
+                       locale = locale(encoding = "latin1")) %>%   #  🔧 specify Latin1 as encoding as there is a pound sign                                         (£) in one of the column headers
+  clean_names()
+
+# check all columns have been read in with the correct class
+Datatypelist <- points_raw %>%
+  summarise_all(class) %>%
+  pivot_longer(everything(),
+               names_to = "All_variables",
+               values_to = "Variable_class")
+
+Datatypelist
+summary(points_raw)
+```
+
+🔧 EXPLAIN: which columns are relevant, how many rows, any NAs in coordinates, any columns read as character that should be numeric. (what i am doing here - checking the variable type to make sure there are no character columns that should be numeric due to NAs)
+
+### Attribute (census) data
+
+```{r load-attribute, message=FALSE}
+attr_data <- read_csv(path_attribute,
+                      na = c("", "NA", "n/a"),
+                      locale = locale(encoding = "latin1")) %>%
+  clean_names()
+
+# Check the class of columns (character, numeric, etc). Are your coordinates numeric?
+#check all of the columns have been read in correctly
+Datatypelist_attr <- attr_data %>%
+  summarise_all(class) %>%
+  pivot_longer(everything(),
+               names_to = "All_variables",
+               values_to = "Variable_class")
+
+Datatypelist_attr
+```
+
+## 2.2 Data wrangling
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Data processing 25%] Wrangling (A 70-100%)**
+| Data is wrangled expertly and there are no major issues or minor issues.
+| **Example factors:** correct spatial operations, correct joins, correct CRSs, data is normalised, final table only contains relevant columns. Where any issues have arisen they are clearly explained and understood with an appropriate resolution proposed.
+| ⚠️ **감점 포인트:** 잘못된 spatial subset 을 인지·설명 못 함 (B) / **CRS 단위가 feet/degrees 인데 모름**, 불필요한 컬럼, 이름 불일치 (janitor), **count/area 정규화(standardised) 안 함** (C) / 잘못된 join 으로 **데이터 중복**, CRS 불일치, 거대한 final 객체 (D)
+
+::: {}
+REMOVE: TODO
+
+- [ ] correct spatial operations
+- [ ] correct joins
+- [ ] correct CRSs (Find from <https://epsg.io/6538>)
+- [ ] data is normalised, final table only contains relevant columns.
+- [ ] **Subsetting/Clipping:** Extracting only the data within your specific area of interest to improve performance.
+- [ ] ...
+:::
+
+### Points → sf
+
+🔧 Check the coordinates: copy a few lon/lat values into <https://www.latlong.net/> → are they in the right place? → WGS84 (EPSG 4326). Missing coordinates throw an error in `st_as_sf()`, so I filter them out first.
+
+```{r points-sf}
+points <- points_raw %>%
+  # 🔧 filter to the year / category of interest
+  # filter(str_detect(date, "2020")) %>%
+  # filter(type == "...") %>%
+  # remove rows with missing coordinates (st_as_sf fails on NA)
+  filter(!is.na(longitude) & !is.na(latitude)) %>%        # 🔧 column names
+  # 🔧 (optional) also drop obviously wrong coordinates, e.g. 0,0 or wrong hemisphere
+  # filter(longitude < 0 & latitude > 0) %>%               # e.g. New York (west / north)
+  # longitude = x, latitude = y
+  st_as_sf(., coords = c("longitude", "latitude"),
+           crs = 4326) %>%
+  st_transform(., my_crs) %>%
+  # remove exact duplicates (same attributes AND geometry)
+  distinct()
+
+nrow(points_raw)
+nrow(points)
+```
+
+### Study area subset (week 6)
+
+```{=html}
+<!-- REMOVE: week 6 Key advice - 무엇을 하고 싶은지 먼저 정하기
+     - Select by **attribute** (QGIS select by attribute) = dplyr filter()  e.g. filter(str_detect(GSS_CODE, "^E09")), filter(NAME == "Harrow")
+     - Select by **location** (QGIS select by location) = spatial subsetting  points[polygon, ]  (presence / absence)
+         default op = st_intersects / op = st_within = 완전히 안에 있는 것만
+     - st_intersects(A, B) = A 의 각 polygon 안에 있는 B 의 index list (count 할 때 lengths())
+     - 겹치는 부분을 잘라내기 = spatial **clipping**: st_intersection(), st_difference(), st_union(), st_sym_difference()
+     - 두 데이터 속성 합치기 = spatial **joining** st_join() (count 에는 쓰지 말기!) -->
+```
+
+🔧 EXPLAIN: The boundary data covers a larger area than my study area, so I keep only the polygons in [study area]. I use **select by attribute** because the area codes identify [study area] directly (e.g. London borough codes start with `E09`), which is exact and avoids edge effects of a spatial operation.
+
+```{r subset-polygons}
+# 1) select by attribute (preferred if a code / name column identifies the study area)
+#    ⚠️ only works if the code tells you the area: e.g. borough codes E09 = London boroughs,
+#       but MSOA codes (E02...) don't say which city -> use 2) select by location
+boundary <- boundary %>%
+  dplyr::filter(str_detect(area_code, "^E09"))           # 🔧 column + code prefix
+  # dplyr::filter(name == "Harrow")                      # 🔧 or a single area
+
+# 2) OR select by location: polygons completely within the outline
+# boundary <- boundary[outline, , op = st_within]
+#    (default op = st_intersects would also keep neighbouring polygons that only touch the edge)
+#    if edge polygons are dropped because boundaries don't match exactly, use the centroid instead:
+# boundary <- boundary %>% filter(lengths(st_within(st_centroid(.), outline)) > 0)
+
+qtm(boundary)
+nrow(boundary)
+```
+
+Now keep only the points that fall inside the study area. This is spatial subsetting (select by location), which keeps or drops whole points and doesn't change their geometry.
+
+```{r subset-points}
+# default operator = st_intersects (points on the boundary line are kept)
+points_sub <- points[boundary, ]
+# points_sub <- points[boundary, , op = st_within]       # only points completely inside
+
+nrow(points)
+nrow(points_sub)
+
+# (optional) indices of points per polygon - same as select by location in QGIS
+# intersect_indices <- st_intersects(boundary, points_sub)
+
+# (optional) spatial clipping - for lines / polygons that cross the boundary
+# roads_clip <- st_intersection(roads, outline)
+```
+
+🔧 EXPLAIN: X features now from Y in the original dataset (missing coordinates / duplicates / outside study area). Possible bias: ...
+
+```{r points-check-map}
+tmap_mode("plot")
+tm_shape(boundary) +
+  tm_polygons(fill_alpha = 0.5) +
+tm_shape(points_sub) +
+  tm_dots(fill = "blue", size = 0.05)
+```
+
+### Count points per polygon, join census, normalised
+
+⚠️ `st_join()` + `group_by()/summarise(n())` counts polygons with **no** points as 1 (it is a left join). So I count with `lengths(st_intersects())`, which returns 0 for empty polygons.
+
+```{r count-join}
+study <- boundary %>%
+  mutate(n = lengths(st_intersects(., points_sub))) %>%
+  mutate(area = st_area(.)) %>%
+  mutate(density = as.numeric(n / area) * 1000000) %>%      # points per km²
+  left_join(attr_data,
+            by = c("area_code" = "geography_code")) %>%    # 🔧 join keys
+  # 🔧 rate per 1,000 residents (better than raw counts - controls for population)
+  mutate(rate = n / pop_total * 1000) %>%                    # 🔧 population column
+  # 🔧 census variables as percentages
+  # mutate(pct_x = x_count / x_total * 100) %>%
+  dplyr::select(area_code, n, density, rate)                 # 🔧 + independent variables
+
+# check the join worked: any NA after join?
+summary(study)
+```
+
+### Summary statistics
+
+```{r summary-stats}
+stats <- study %>%
+  st_drop_geometry() %>%
+  dplyr::select(n, rate) %>%                 # 🔧 relevant variables only
+  summarise(across(everything(), list(
+    min = min,
+    max = max,
+    mean = mean,
+    median = median,
+    sd = sd
+  )))
+
+stats
+```
+
+```{r hist-rate}
+ggplot(study, aes(x = rate)) +
+  geom_histogram(aes(y = ..density..), bins = 30) +
+  geom_density(colour = "red", size = 1, adjust = 1) +
+  labs(title = "Distribution of [X] rate per 1,000 residents",   # 🔧
+       x = "Rate per 1,000", y = "Density") +
+  theme_minimal()
+```
+
+🔧 EXPLAIN: skewed? outliers? what this means for the analysis.
+
+🔧 **How this refines my question:** e.g. "Rates are highly skewed with a few very high areas (city centre), so I use rates rather than counts and investigate whether these high values cluster." (🎯 A 기준: summary stats → question 다듬기)
+
+# 3. GIS Analysis
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Methods, interpretation and criticality 25%] Methods (A 70-100%)**
+| Methods are entirely appropriate, superbly explained and likely go beyond the taught material in some regard. There is justification for decisions. Only minor issues might be present and these have been explained.
+| **Example factors:** engaging explanations and justification of methods, self-taught content or some method that extends the taught content - this could be a small addition (e.g. spatially omitted covariate)
+| ⚠️ **감점 포인트:** **weight matrix 종류, GWR bandwidth 설명 안 함** (B) / study area 언급 없이 어디에나 쓸 수 있는 설명, 근거 없는 method 선택, method 너무 많거나 적음 (C) / plot 에만 의존, **linear model 에서 spatial autocorrelation 검토 안 함**, OLS 가정 무시 (D)
+
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+
+- [ ] **Map** 하나 꼭 넣기!!
+
+- [ ] Ensure that you use plots and maps wisely. They should be used to help build your narrative and communicate key results. Please don’t just plot everything!
+
+- [ ] EX you can select queen;s case \~\~\~ method \> **explain** why you selected .. 왜 적절한지 설명!!
+
+- [ ] **한계, 못한 거 등등 항상 mention 하기!!!** ex. regression autocorrelation\~\~
+
+- [ ] You must explain, and justify the analysis and decisions / What is a justification? \>\> A reason for doing something or support for your decision
+
+- [ ] (추가) 아래 모듈 A / B / C 중 **2개만** 남기기! → 섹션 제목을 실제 method 이름으로 바꾸기 (ex. "3.1 Spatial autocorrelation")
+
+- [ ] (추가) 파라미터 선택 근거 (sigma, eps, MinPts, weight matrix, bandwidth) - mark scheme B 감점 포인트
+:::
+
+EXPLAIN (state) what your output shows as you go - interpretation can be written in conjunction with the analysis, so a separate section isn't always needed. e.g. *Ripley's K shows X, which means X, and so now I will progress with DBSCAN because ...*
+
+## 3A. Point pattern analysis
+
+<!-- REMOVE: 질문이 "점이 random 인가 / 어디에 뭉쳤나" 일 때. Ripley's K 는 점이 많으면 매우 느림 → 한 구역(borough 등)만 골라서! -->
+
+🔧 WHY: Ripley's K tests whether points deviate from complete spatial randomness (CSR) across a range of distances, and DBSCAN then locates *where* the clusters are.
+
+By comparing the distribution of observed points with a Complete Spatial Randomness(CRS)- poisson model, we can tell if we have an interesting point distribution.
+
+We can test for CSR **by comparing the observed and expected counts** and using a test such as the `chi-squared` (`quadrat.test()`) or Kernel Density Estimation (KDE).
+
+- If our **p-value(**signifant value**) is \> 0.05** then this indicates that we have CSR and there is **no pattern** in our points.
+
+- If it is **\< 0.05**, this indicates that we **do have clustering in our points.**
+
+- e.g. Here our p-value = 0.2594, **implying complete spatial randomness**
+
+```{r ppa-window}
+# 🔧 choose a sub-area if there are many points
+sub_area <- boundary %>%
+  filter(name == "...")            # 🔧 or use the whole boundary
+
+points_ppa <- points_sub[sub_area, ]
+
+# observation window for spatstat (must be projected)
+# ⚠️ error "only projected coordinates can be used for ppp object" -> st_transform() first
+#    check units: e.g. NYC EPSG 2263 is in FEET -> use 6538 (metres) instead
+window <- as.owin(sub_area)
+plot(window)
+
+# sf -> sp -> ppp
+points_ppa_sp <- points_ppa %>%
+  as(., "Spatial")
+
+points_ppa.ppp <- ppp(x = points_ppa_sp@coords[, 1],
+                      y = points_ppa_sp@coords[, 2],
+                      window = window)
+
+points_ppa.ppp %>%
+  plot(., pch = 16, cex = 0.5, main = "Points in [sub-area]")   # 🔧
+```
+
+### Kernel density estimation
+
+One way to summarise your point data is to plot the density of your points under a window called a ‘Kernel’. The size and shape of the Kernel affects the density pattern produced,
+
+```{r ppa-kde}
+# sigma = kernel size in CRS units (metres) - 🔧 try a few and justify
+points_ppa.ppp %>%
+  density(., sigma = 500) %>%
+  plot(main = "KDE (sigma = 500m)")
+```
+
+### Quadrat test (optional)
+
+```{r ppa-quadrat}
+teststats <- quadrat.test(points_ppa.ppp, nx = 6, ny = 6)
+teststats
+# p < 0.05 -> reject CSR. Limitation: MAUP, depends on grid size, small expected counts
+```
+
+The most basic test of CSR is a quadrat analysis. but there are issues with Quadrat analysis.
+
+constraints: Quadrat size: the results may change depends on the scale of the grid. / shape of the grid / MAUP(Modifiable areal unit problem)
+
+### Ripley's K
+
+To avoid scale and zoning problems associated with quadrat analysis, we can use Ripley's K.
+
+```{r ppa-ripley}
+K <- points_ppa.ppp %>%
+  Kest(., correction = "border") %>%
+  plot()
+```
+
+Red line is Poisson distribution (complete spatial randomness)
+
+🔧 EXPLAIN: K above the red Kpois line = clustering at that distance (up to \~X m); below = dispersion. EXPLAIN...why i am using ripley's K and what does it show
+
+issue with Ripley's K?
+
+- Computationally intensive when there are lots of points to consider
+
+- Extent of the study area can affect the calculation... eventually the radius around any point will include all other points in the study area
+
+- Phenomenon being studied cannot just occur anywhere (e.g. a river) - it's not network distance but Euclidean
+
+- We need clustering relative to other points (e.g. hotels, schools, dentists) in our study area?
+
+But what about planning constraint? Park? Streets? Relative or absolute clustering?
+
+### DBSCAN (Density-based spatial clustering of applications with noise)
+
+Quadrat and Ripley’s K analysis are useful exploratory techniques for telling us if we have spatial clusters present in our point data, but they are not able to tell us WHERE in our area of interest the clusters are occurring.
+
+- **Epsilon** (eps) = size of neighbourhood within which to search for other points / how to select value?: use the **Ripley's K buldge** - where the line shows the greatest difference to the theoretical value from a few slides ago...around 700 meters / or use kNNdistplot to
+
+<!-- -->
+
+- Minimum number of points to search for (**MinPts**)
+
+🔧 WHY eps / MinPts: eps from Ripley's K (largest bulge ≈ X m) and the knee of the kNN distance plot; MinPts = ... because ... EXPLAIN...why i am using DBSCAN, what does it show and:
+
+Why did i select the values of eps and minpts
+
+- How many [evictions] do we need for a cluster
+- How far must they be
+
+Ripley's K suggests a higher eps, but doesn't consider the min points. I tried a few values and these seemed to give a reasonable result - it is a limitation and other methods (HDBSCAN) can overcome it.
+
+- I used the distplot in the code below - EXPLAIN what distplot does and shows.....
+
+  **average distance of each point to k neighbours**, which are then plotted in ascending (low to high) order.
+
+  - The knee is where this value (of distance to neighbours) increases and the value we use.
+
+```{r ppa-knn}
+points_ppa_df <- points_ppa_sp %>%
+  coordinates(.) %>%
+  as.data.frame()
+
+# knee in the plot = suitable eps; k = MinPts
+points_ppa_df %>%
+  dbscan::kNNdistplot(., k = 4)       # 🔧 k
+```
+
+```{r ppa-dbscan}
+db <- points_ppa_df %>%
+  fpc::dbscan(., eps = 700, MinPts = 4)   # 🔧 eps (m), MinPts
+
+db
+
+points_ppa_df <- points_ppa_df %>%
+  mutate(dbcluster = db$cluster)
+
+# back to sf + convex hulls around each cluster
+points_ppa_sf <- st_as_sf(points_ppa_df,
+                          coords = c("coords.x1", "coords.x2"),
+                          crs = my_crs)
+
+chull_polygons <- points_ppa_sf %>%
+  filter(dbcluster > 0) %>%                       # 0 = noise
+  group_by(dbcluster) %>%
+  summarise(geometry = st_combine(geometry)) %>%
+  mutate(geometry = st_convex_hull(geometry)) %>%
+  st_as_sf()
+
+ggplot() +
+  # annotation_map_tile(zoom = 13) +              # basemap (needs internet)
+  geom_sf(data = sub_area, fill = NA) +
+  geom_sf(data = points_ppa_sf %>% filter(dbcluster > 0),
+          aes(colour = factor(dbcluster)), size = 1) +
+  geom_sf(data = chull_polygons, aes(fill = factor(dbcluster)),
+          alpha = 0.4, colour = NA, show.legend = FALSE) +
+  labs(title = "DBSCAN clusters of [X] in [sub-area]",   # 🔧
+       colour = "Cluster") +
+  theme_bw()
+```
+
+🔧 Limitation: a single eps/MinPts for the whole area; does not account for underlying population (more people → more points). HDBSCAN allows varying density.
+
+e.g. Now, what could be related to this? After a very quick Google it appears there locations have a higher percent of the population living in poverty: <https://www.visualizingeconomics.com/blog/2007/09/22/new-york-city-poverty-map>
+
+Although, this map is from 2007 and poverty itself is not defined. But it appears these clusters identified are related to some underlying variable that we haven't accounted for here.
+
+## 3B. Spatial autocorrelation
+
+Just because we have clustering doesn’t mean there will be patterns of spatially referenced continuous observations
+
+<!-- REMOVE: raw count 말고 rate/density 사용!! 이유: 큰 polygon / 인구 많은 곳은 당연히 count 가 많음 -->
+
+🔧 WHY: to test whether [X] rates in neighbouring areas are more similar than expected by chance (global), and to locate hot/cold spots (local).
+
+### Spatial weights matrix
+
+e.g. Before being able to calculate Moran’s I and any similar statistics, we need to first define a Wij spatial weights matrix
+
+```{r sa-weights, warning=FALSE}
+coordsW <- study %>%
+  st_centroid() %>%
+  st_geometry()
+
+# queen's case contiguity: shared edge OR corner = neighbour
+study_nb <- study %>%
+  poly2nb(., queen = T)
+
+summary(study_nb)     # check average no. of neighbours / any polygons with 0 links
+
+# alternative: k nearest neighbours (useful if there are islands / no-neighbour polygons)
+study_knn <- coordsW %>%
+  knearneigh(., k = 4) %>%
+  knn2nb()
+
+plot(study_nb, st_geometry(coordsW), col = "red")
+plot(study$geometry, add = T)
+
+# row standardised (W) weights list
+study.lw <- study_nb %>%
+  nb2listw(., style = "W", zero.policy = TRUE)
+```
+
+🔧 JUSTIFY (🎯 B 감점 포인트!): why queen (contiguous areas share boundaries, people move across them) or kNN (equal no. of neighbours, handles islands / very different polygon sizes); row standardisation (W) so areas with many neighbours are not over-weighted.
+
+### Global statistics
+
+```{r sa-global}
+I_global <- study %>%
+  pull(rate) %>%
+  as.vector() %>%
+  moran.test(., study.lw, zero.policy = TRUE)
+
+C_global <- study %>%
+  pull(rate) %>%
+  as.vector() %>%
+  geary.test(., study.lw, zero.policy = TRUE)
+
+G_global <- study %>%
+  pull(rate) %>%
+  as.vector() %>%
+  globalG.test(., study.lw, zero.policy = TRUE)
+
+I_global   # 1 = clustered, 0 = random, -1 = dispersed
+C_global   # <1 similar values cluster, >1 dissimilar
+G_global   # G > expected = high values cluster
+```
+
+🔧 EXPLAIN: Moran's I = X (p = ...) → ...; Geary's C = ...; General G ...
+
+### Local Moran's I and Getis-Ord Gi\*
+
+Local Moran's I is:
+
+- The difference between a value and the global mean \* the (weighted) differences between its neighbours and the global mean
+- Standardised by the variance (how much values vary about the mean), so values are comparable
+- Z-score is how many standard deviations a value is away (above or below) from the mean → ±1.65 (90%), ±1.96 (95%), ±2.58 (99%)
+- High positive z = similar values cluster (high-high OR low-low); negative z = spatial outlier (high next to low)
+
+Getis-Ord Gi\* compares the local sum (value + neighbours) with the global sum, so it separates **hot spots** (high values) from **cold spots** (low values).
+
+```{r sa-local}
+I_local <- study %>%
+  pull(rate) %>%
+  as.vector() %>%
+  localmoran(., study.lw, zero.policy = TRUE) %>%
+  as_tibble()
+
+Gi_local <- study %>%
+  pull(rate) %>%
+  as.vector() %>%
+  localG(., study.lw, zero.policy = TRUE)
+
+# same object -> same row order, so the columns line up correctly
+study <- study %>%
+  mutate(rate_I  = as.numeric(I_local$Ii),
+         rate_Iz = as.numeric(I_local$Z.Ii),
+         rate_G  = as.numeric(Gi_local))
+```
+
+```{r sa-maps}
+# z-score breaks: ±1.65 (90%), ±1.96 (95%), ±2.58 (99%)
+breaks1 <- c(-1000, -2.58, -1.96, -1.65, 1.65, 1.96, 2.58, 1000)
+
+# diverging palette, reversed so high z = red
+MoranColours <- rev(brewer.pal(7, "RdBu"))
+
+tm_shape(study) +
+  tm_polygons(
+    fill = "rate_Iz",
+    col = NA,
+    fill.scale = tm_scale_intervals(values = MoranColours,
+                                    style = "fixed",
+                                    breaks = breaks1,
+                                    midpoint = NA),
+    fill.legend = tm_legend(title = "Local Moran's I (z-score)",
+                            position = tm_pos_out("right", "center",
+                                                  pos.v = "center")))
+
+tm_shape(study) +
+  tm_polygons(
+    fill = "rate_G",
+    col = NA,
+    fill.scale = tm_scale_intervals(values = MoranColours,
+                                    style = "fixed",
+                                    breaks = breaks1,
+                                    midpoint = NA),
+    fill.legend = tm_legend(title = "Gi* (z-score)",
+                            position = tm_pos_out("right", "center",
+                                                  pos.v = "center")))
+```
+
+🔧 EXPLAIN: hot spots in ..., cold spots in ...; Local Moran shows similarity (high-high OR low-low), Gi\* separates hot vs cold.
+
+## 3C. Explaining the pattern: regression
+
+<!-- REMOVE: 변수는 이론/문헌 근거로 고르기 (그냥 다 넣지 말기!). 3-5개 정도. -->
+
+🔧 Independent variables and why (each linked to literature / theory). State the **assumption of representation** (e.g. "% social rented tenure is used as a proxy for deprivation"):
+
+- `x1` – ... (expected +/−)
+
+- `x2` – ...
+
+```{r}
+# Descriptive statistic check!
+# TODO: histogram 그리기!!
+```
+
+```{r reg-formula}
+# 🔧 one place to change the model
+reg_formula <- rate ~ x1 + x2 + x3
+```
+
+### Assumption 1: linearity / distributions
+
+```{r reg-dist}
+ggplot(study, aes(x = x1)) +     # 🔧 repeat for each variable
+  geom_histogram()
+
+# Tukey's ladder - which power makes a skewed variable closer to normal?
+symbox(~x1, study, na.rm = T, powers = seq(-3, 3, by = .5))
+
+ggplot(study, aes(x = x1, y = rate)) +
+  geom_point() +
+  stat_smooth(method = "lm", se = FALSE) +
+  labs(x = "x1", y = "Rate per 1,000")    # 🔧
+```
+
+```{=html}
+<!-- REMOVE: 🎯 Methods A 'go beyond taught material' 아이디어 (작게 하나만!):
+     - dummy variable 로 지역 구분 (e.g. inner/outer, borough) = spatial covariate (week 8 relevel)
+     - queen vs kNN weight 둘 다 돌려서 결과 robustness 비교
+     - lag model impacts (direct / indirect) 해석 -->
+```
+
+### OLS model
+
+```{r reg-ols}
+model_ols <- lm(reg_formula, data = study)
+
+tidy(model_ols)
+glance(model_ols)    # r², adj r², AIC
+
+study <- study %>%
+  mutate(ols_resids = residuals(model_ols))
+```
+
+🔧 INTERPRET: a 1-unit increase in x1 is associated with a ... change in rate (p ...). Adj. R² = ...
+
+### Assumptions 2-4: residual normality, multicollinearity, homoscedasticity
+
+```{r reg-assumptions}
+# correlation between independent variables (< 0.8 ideally)
+Correlation <- study %>%
+  st_drop_geometry() %>%
+  dplyr::select(x1, x2, x3) %>%     # 🔧
+  correlate()
+rplot(Correlation)
+
+# VIF > 10 = problem
+vif(model_ols)
+
+# residual histogram, Q-Q, homoscedasticity, influential points, ...
+check_model(model_ols, check = "all")
+```
+
+### Assumption 5: spatial independence of residuals
+
+```{r reg-resid-moran}
+tm_shape(study) +
+  tm_polygons("ols_resids",
+              col = NA,
+              fill.scale = tm_scale_intervals(values = "brewer.rd_yl_bu",
+                                              n = 5, style = "jenks",
+                                              midpoint = 0),
+              fill.legend = tm_legend(title = "OLS residuals"))
+
+resid_moran <- study %>%
+  st_drop_geometry() %>%
+  pull(ols_resids) %>%
+  moran.test(., study.lw, zero.policy = TRUE) %>%
+  tidy()
+
+resid_moran
+```
+
+🔧 If residual Moran's I is significant → OLS estimates may be biased → spatial model.
+
+### Lag or error? (Lagrange Multiplier tests - need row standardised "W")
+
+```{r reg-lm-tests}
+lm.LMtests(model_ols, study.lw,
+           test = c("LMerr", "LMlag", "RLMerr", "RLMlag"),
+           zero.policy = TRUE)
+# rule: if only one of LMerr/LMlag is significant -> that model
+#       if both -> compare robust tests, choose the more significant (Anselin 2005)
+```
+
+```{r reg-spatial}
+# spatial lag: y in neighbours influences y (spillover / process)
+model_lag <- lagsarlm(reg_formula, data = study,
+                      listw = study.lw, method = "eigen",
+                      zero.policy = TRUE)
+tidy(model_lag)
+glance(model_lag)
+
+# direct / indirect impacts (lag coefficients can't be read like OLS)
+impacts(model_lag, listw = study.lw)
+
+# spatial error: residual clustering from omitted, spatially clustered variables
+model_err <- errorsarlm(reg_formula, data = study,
+                        listw = study.lw, method = "eigen",
+                        zero.policy = TRUE)
+tidy(model_err)
+glance(model_err)
+
+# compare AIC / log likelihood across models (AIC lower = better)
+glance(model_ols)
+glance(model_lag)
+glance(model_err)
+
+# check whether the spatial model removed residual autocorrelation
+study <- study %>%
+  mutate(err_resids = residuals(model_err))      # 🔧 or lag
+
+study %>%
+  st_drop_geometry() %>%
+  pull(err_resids) %>%
+  moran.test(., study.lw, zero.policy = TRUE) %>%
+  tidy()
+```
+
+### GWR (optional: if relationships may vary across space - non-stationarity)
+
+```{r reg-gwr, warning=FALSE}
+coords_xy <- st_coordinates(coordsW)
+study_gwr <- cbind(study, coords_xy)
+
+# adaptive bandwidth (proportion of nearest neighbours) chosen by cross validation
+GWRbandwidth <- gwr.sel(reg_formula,
+                        data = study_gwr,
+                        coords = cbind(study_gwr$X, study_gwr$Y),
+                        adapt = T)
+GWRbandwidth   # 🔧 EXPLAIN (🎯 B 감점 포인트!): proportion of nearest neighbours used in each local model (e.g. 0.015 ≈ 9 areas), chosen by cross validation
+
+gwr.model <- gwr(reg_formula,
+                 data = study_gwr,
+                 coords = cbind(study_gwr$X, study_gwr$Y),
+                 adapt = GWRbandwidth,
+                 hatmatrix = TRUE,
+                 se.fit = TRUE)
+gwr.model      # compare AICc with OLS
+
+results <- as.data.frame(gwr.model$SDF)
+names(results)    # 🔧 check exact names (log(x) becomes log.x.)
+
+study_gwr <- study_gwr %>%
+  mutate(coef_x1 = results$x1,                                  # 🔧
+         # significant if |coef| > 2 * standard error (~95%)
+         sig_x1  = abs(results$x1) - 2 * results$x1_se)          # 🔧
+
+tm_shape(study_gwr) +
+  tm_polygons("coef_x1",
+              col = NA,
+              fill.scale = tm_scale_intervals(values = "brewer.rd_bu", midpoint = 0),
+              fill.legend = tm_legend(title = "GWR coefficient: x1")) +
+tm_shape(study_gwr %>% filter(sig_x1 > 0)) +
+  tm_borders(col = "black", lwd = 1)          # outline = significant areas
+```
+
+🔧 EXPLAIN: where the relationship is stronger/weaker and why that matters for policy. Limitation: few observations per local model, multiple testing, multiscale GWR not used.
+
+## 3.2 Final map
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Visualisation and communication 25%] Visualisation (A 70-100%)**
+| Outputs are superb, they expertly communicate the intended information are creative and may indicate additional learning.
+| **Example factors:** no issues, clear and concise outputs, creativity of data / visualisation, independent learning, the quantity is sensible for the report
+| ⚠️ **감점 포인트:** 라벨 누락, output 이 무엇을 보여주는지 설명 없음 (B) / **비슷한 output 여러 개** (C) / pie chart, 지도 없음, 너무 작은 지도, **scale bar / legend / N arrow 누락** (D)
+
+::: {}
+REMOVE: TODO
+
+- [ ] Analysis Methods 관련된 map!! 정보 충분히 담고 있는 하나면 충분!!/ title, legend(참고용..)
+:::
+
+```{=html}
+<!-- REMOVE: 핵심 결과 1개를 제대로! title, legend 이름(컬럼명 X), compass, scalebar, credits, 반올림된 legend 값. caption 만 보고 이해되게.
+     참고: https://r.geocompx.org/adv-map.html (tmap v4)
+     - palette 앞에 "-" 붙이면 reverse (e.g. "-brewer.rd_bu")
+     - tm_pos_in() = 지도 안 / tm_pos_out() = 지도 밖
+     - 팔레트 고르기: cols4all::c4a_gui() -->
+```
+
+```{r final-map}
+tmap_mode("plot")
+
+final_map <- tm_shape(study) +
+  tm_polygons(
+    fill = "rate_Iz",                                     # 🔧 key result
+    col = "grey60", lwd = 0.2,
+    fill.scale = tm_scale_intervals(values = MoranColours,
+                                    style = "fixed",
+                                    breaks = breaks1,
+                                    midpoint = NA),
+    fill.legend = tm_legend(title = "Local Moran's I\n(z-score)",
+                            title.size = 0.85, size = 0.8,
+                            position = tm_pos_out("right", "center"))) +
+  tm_shape(outline) +
+  tm_borders(col = "black", lwd = 1) +
+  tm_title("🔧 Clusters of [X] rate per 1,000 residents, [area], [year]") +
+  tm_compass(type = "arrow", position = c("left", "top")) +
+  tm_scalebar(breaks = c(0, 5, 10),                        # 🔧 km, depends on study area size
+              text.size = 0.6,
+              position = c("left", "bottom")) +
+  tm_credits("🔧 Data: [source] (year); Contains OS data (c) Crown copyright",
+             size = 0.5,
+             position = tm_pos_out("center", "bottom")) +
+  tm_layout(frame = FALSE)
+
+final_map
+tmap_save(final_map, "final_map.png", width = 8, height = 6, units = "in", dpi = 300)
+```
+
+*Figure X: 🔧 caption - what, where, when, how to read it.*
+
+### (Optional) Side-by-side maps
+
+🔧 Compare two results (e.g. raw rate vs LISA, OLS vs GWR coefficients) in one figure.
+
+```{r arrange-maps}
+map_rate <- tm_shape(study) +
+  tm_polygons(fill = "rate",
+              col = NA,
+              fill.scale = tm_scale_intervals(values = "brewer.or_rd", style = "jenks", n = 5),
+              fill.legend = tm_legend(title = "Rate per 1,000")) +
+  tm_title("(a) [X] rate") +
+  tm_layout(frame = FALSE)
+
+map_lisa <- tm_shape(study) +
+  tm_polygons(fill = "rate_Iz",
+              col = NA,
+              fill.scale = tm_scale_intervals(values = MoranColours, style = "fixed",
+                                              breaks = breaks1, midpoint = NA),
+              fill.legend = tm_legend(title = "Local Moran's I (z)")) +
+  tm_title("(b) Local Moran's I") +
+  tm_compass(type = "arrow", position = c("right", "top")) +
+  tm_scalebar(breaks = c(0, 5, 10), position = c("right", "bottom")) +
+  tm_layout(frame = FALSE)
+
+tmap_arrange(map_rate, map_lisa, ncol = 2)
+```
+
+### (Optional) Inset map of the study area
+
+```{r inset-map}
+library(grid)
+
+# inset: outline + box around the study area
+study_bb <- st_bbox(study, crs = st_crs(study)) %>%
+  st_as_sfc()
+
+inset_map <- tm_shape(outline) +          # 🔧 or a larger region (e.g. UK outline)
+  tm_polygons(fill = "grey90") +
+  tm_shape(study_bb) +
+  tm_borders(col = "red", lwd = 2) +
+  tm_layout(frame = TRUE, bg.color = "white")
+
+inset_vp <- viewport(x = 0.85, y = 0.25, width = 0.25, height = 0.3)   # 🔧 position
+
+grid.newpage()
+print(final_map)
+print(inset_map, vp = inset_vp)
+
+tmap_save(final_map, "final_map_inset.png",
+          insets_tm = inset_map, insets_vp = inset_vp,
+          width = 8, height = 6, units = "in", dpi = 300)
+```
+
+# 4. Review
+
+## 4.1 Interpretation of results
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Methods, interpretation and criticality 25%] Interpretation of results (A 70-100%)**
+| Interpretations pull out the interesting or unusual aspects from the results in a seamless and focused narrative.
+| **Example factors include:** correct interpretations that have local relevance (e.g. compared to policy or literature), engaging narrative through relevant results
+| ⚠️ **감점 포인트:** 결과 나열만 함 (B 미만) / **study area 전체 경향만 말하고 local 지명·패턴 없음**, 어느 도시에나 해당하는 해석 (C) / code chunk 밖에 결과 설명 없음 (D)
+
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+- [ ] Saying what the interesting output shows (but not literally everything), ideally with a story not an automated list.
+- [ ] (추가) EXPLAIN (state) what your output shows.. you might do this in conjunction with the analysis so a separate section isn't always needed....For example...Ripley's K shows X, which means X and so now i will progress with DBSCAN because....
+:::
+
+- 🔧 Result 1 → **name the places** (e.g. "hot spots in [borough/area names]") → why there → link to policy/literature
+- 🔧 Result 2 → ...
+- Did I answer the research question? Can I reject the null hypothesis?
+
+## 4.2 Reflection (Discussion)
+
+| REMOVE: BEFORE SUBMIT!
+| 🎯 **[Methods, interpretation and criticality 25%] Critical reflection (A 70-100%)**
+| There is a seamless narrative with critical reflection on the project.
+| **Example factors:** there is an engaging and critical discussion of the question, analysis and topic. There is some reference and critical comparison to literature and/or policy.
+| ⚠️ **감점 포인트:** 비판이 data / methods / results 일부에만 있음, 흐름 끊김 (B) / 강점·한계 나열만 하고 criticality 없음 (C) / 결과·질문과 무관한 reflection (D)
+| ✅ data, methods, results **세 영역 모두** 비판 + future extensions + literature/policy 비교
+
+::: {}
+REMOVE: TODO
+
+- [ ] ...
+- [ ] Discussion \> **output** 이랑 **literature**, **policy** \~\~ 언급하기
+- [ ] **데이터 bias 언급!!**
+- [ ] **Constraints**
+- [ ] **한계, 못한 거 등등 fully 다루지 못한거 다시 mention 하기!!!** ex. regression autocorrelation\~\~
+- [ ] Discuss limitations and possible extensions.
+:::
+
+```{=html}
+<!-- REMOVE: 예시 (NY evictions practice question) - 제출 전 삭제!! 아래 Discuss 질문 형태만 참고
+
+**Discuss:**
+
+- Example)
+
+- Evictions can be complicated as it is likely these include **NO FAULT** evictions - where the landlord wants to remove the tenant for no fault. This year New York have to moved to a good cause eviction - meaning there must be a cause to actually evict someone. How might this influence our data?
+
+- Whilst we have looked at point data we haven't considered the number of housing units in each area.
+
+  - Might we expect more evictions in an area with more housing?
+  - And as our min points or distance is set for the whole study area how will this influence our results?
+  - What other methods allow the distance parameter to vary?....<https://cran.r-project.org/web/packages/dbscan/vignettes/hdbscan.html>
+  - If we were to do spatial autocorrleation we would need to create some sort of rate, see: <https://council.nyc.gov/data/evictions/#>:\~:text=The%20dataset%20is%20updated%20daily,addresses%20are%20cleaned%2C%20click%20here.
+
+- Why might the results be important (e.g. the question say....New York City wish to conduct a study that aims to prevent people being evicted)
+
+- What other work might this inform
+
+- E.g. now i have clusters, could i extract the community districts and then look at some other data (e.g. census data) to explore factors that might influence evictions?
+
+- Could i compare years? re-do this for 2019 - are the clusters in different parts if the city? Why might that be?
+
+- How could i do spatial auto correlation on this? What would that show?
+
+- Have you answered your research question, yes, no probably maybe!
+
+- Now, what could be related to this? After a very quick Google it appears these locations have a higher percent of the population living in poverty: <https://www.visualizingeconomics.com/blog/2007/09/22/new-york-city-poverty-map> Although, this map is from 2007 and poverty itself is not defined. But it appears these clusters identified are related to some underlying variable that we haven't accounted for here.
+
+Notes
+
+**do not just just stop and say there are clusters...** think about what it means or what other analysis you could do What would the client (New York City) be happy with from the analysis The exam is timed and you need to tactically score across all criteria - do not spend 4 hours trying to make something perfect. Get the basics down first then make parts better - we will cover this in future weeks too.
+
+END OF REMOVE EXAMPLE -->
+```
+
+**Constraints (Limitations):** 🔧 spatial / temporal limits of the data, omissions from the set task, what I decided was reasonable to analyse in 6 hours ...
+
+**Data limitations / bias:** 🔧 reporting bias, location accuracy (snapped points), temporal mismatch between census and points, population ≠ people present (e.g. city centre commuters/visitors) ...
+
+**Method limitations:** 🔧 MAUP, choice of weight matrix, eps/MinPts, correlation ≠ causation, ecological fallacy ...
+
+**Implications for policy:** 🔧 where should resources be targeted and why ...
+
+**Possible extensions:** 🔧 other years, other variables, HDBSCAN, multiscale GWR ...
+
+# AI declaration
+
+During the preparation of this work, the author used **Claude, Grammarly, DeepL** for:
+
+- Supporting the writing process (improving readability, checking grammar and spelling)
+- Translating content
+- Giving feedback
+- 🔧 (state specific sections where AI was used)
+
+After using this tool/service, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
+
+# References
+
+<!-- REMOVE: TODO - 온라인 코드 복사했으면 링크/출처 꼭 표시!! (시험 안내: "If you copy a section of code from an online source please provide a relevant link or acknowledgment") + 추가로 찾은 data 의 URL -->
+
+- 🔧 [Title](URL)
+- 🔧 Code adapted from: [source](URL)
+
+------------------------------------------------------------------------
+
+# ✅ TODO: Checklist before submission (REMOVE this section before SUBMIT)
+
+| REMOVE: BEFORE SUBMIT!
+| **4. Visualisation proficiency and communication (25%)**
+| 🎯 **4.1 Visualisation**
+| Outputs are superb, they expertly communicate the intended information are creative and may indicate additional learning.
+| **Example factors:** no issues, clear and concise outputs, creativity of data / visualisation, independent learning, the quantity is sensible for the report
+| 🎯 **4.1 Communication**
+| Communication is superb. The writing or comments are clear across the entire the submission.
+| **Example factors:** fully explained code, logical structure of arguments/points, appropriate style, there are no outstanding questions or ambiguities
+| (Explanation between chunks of code is needed to walk the reader through your work. **Explain what you are doing and why.**)
+
+- [ ] **GitHub (commit, submit 문제 있는지 확인!) / push 중간중간 꼭!** (e.g. once per hour)
+
+- [ ] 리뷰
+
+- [ ] 1. 시간 계획 plan → **timer** 재기!! (In the time you have, **prioritise** good solid analysis tailored **to answering your research question** over elaborate approaches that produce lots of results that don’t directly contribute to answering your research question.) (**Get the basics down first then make parts better** )
+
+  - 1 hour for **data exploration**
+
+  - 2-3 hours for analysis
+
+  - 1 hour for visualisations
+
+  - 1 hour for interpretation and reflection
+
+- [ ] 2. Template 채워넣기 / 데이터 추가 …
+
+- [ ] 3. **Mark scheme** 이랑 비교!! \>\> AI 활용
+
+  - [ ] 과제 안내 자료 double check!!!
+
+- [ ] 4.AI declare 문장 쓰기 !! 각 패러그래프에 AI 사용 쓰기 (ex. I used AI for finding **policy**)
+
+- [ ] 한계, 못한 거 등등 항상 mention 하기!!! ex. regression autocorrelation\~\~
+
+- [ ] **REMOVE:** 표시한 섹션 지우기!!
+
+- [ ] Ensure data is included (unless oversized **50MB**, **gitignore**!!!)
+
+- [ ] Git push! 제출! (Rmarkdown)
+
+- [ ] Moodle 에 pdf 제출!! (raw \*.rmd 그대로 워드에 복붙해서 pdf export!)
+
+- [ ] (추가) **graphical output ≥1 + mapped output ≥1** (시험 필수 요구사항!)
+
+- [ ] (추가) 사용 안 한 method 모듈 삭제
+
+- [ ] (추가) 🔧 표시 전부 지우기
+
+### 🎯 Mark scheme 최종 셀프 체크 (각 25%)
+
+**Initial project scope** - [ ] Background: 정책 + 문헌 + local/global 맥락 (과제 문장 반복 X) - [ ] Question: spatial 한가? background 와 연결? 6시간 안에 가능? - [ ] Plan: dataset 평가 (CRS, 수집 방법, 대표성), wrangling, method **선택 이유**, data+method 조합에 특정한 한계
+
+**Data processing** - [ ] `setwd` 없음, 상대 경로 / URL - [ ] column class 확인, NA 처리 설명 - [ ] summary stats 가 질문과 연결 (질문 다듬는 데 사용) - [ ] CRS 통일 + 단위 m, `st_intersects` 로 count (중복 X), **count → rate/density**, final table 은 필요한 컬럼만
+
+**Methods, interpretation, criticality** - [ ] method 선택 + 파라미터 (weight matrix, eps/MinPts, bandwidth) 정당화 - [ ] 회귀 했다면 OLS 가정 + **잔차 spatial autocorrelation** 확인 - [ ] taught 내용 + 작은 확장 1개 - [ ] 해석에 **실제 지명**, 정책/문헌 비교 - [ ] 비판: data / methods / results 세 영역 모두 + future work
+
+**Visualisation and communication** - [ ] 지도: title, legend (사람이 읽는 이름), N arrow, scale bar, source, 적절한 크기 - [ ] 비슷한 지도 반복 X, 각 output 이 무엇을 보여주는지 설명 - [ ] 모든 chunk 앞뒤 설명 + 코드 주석, 제목/소제목 구조 논리적

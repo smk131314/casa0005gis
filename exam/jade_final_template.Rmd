@@ -688,7 +688,13 @@ ggplot() +
 
 🔧 Limitation: a single eps/MinPts for the whole area; does not account for underlying population (more people → more points). HDBSCAN allows varying density.
 
+e.g. Now, what could be related to this? After a very quick Google it appears there locations have a higher percent of the population living in poverty: <https://www.visualizingeconomics.com/blog/2007/09/22/new-york-city-poverty-map>
+
+Although, this map is from 2007 and poverty itself is not defined. But it appears these clusters identified are related to some underlying variable that we haven't accounted for here.
+
 ## 3B. Spatial autocorrelation
+
+Just because we have clustering doesn’t mean there will be patterns of spatially referenced continuous observations
 
 <!-- REMOVE: raw count 말고 rate/density 사용!! 이유: 큰 polygon / 인구 많은 곳은 당연히 count 가 많음 -->
 
@@ -820,7 +826,13 @@ tm_shape(study) +
 🔧 Independent variables and why (each linked to literature / theory). State the **assumption of representation** (e.g. "% social rented tenure is used as a proxy for deprivation"):
 
 - `x1` – ... (expected +/−)
+
 - `x2` – ...
+
+```{r}
+# Descriptive statistic check!
+# TODO: histogram 그리기!!
+```
 
 ```{r reg-formula}
 # 🔧 one place to change the model
