@@ -30,8 +30,10 @@ REMOVE: 템플릿 사용법 (제출 전 이 블록 통째로 삭제)
    - A. Point pattern  : "점들이 뭉쳐 있나? 어디에?"      (points 만 있을 때)
    - B. Autocorrelation: "rate 가 비슷한 지역끼리 모였나?" (polygon 값)
    - C. Regression     : "무엇이 rate 를 설명하나?"        (census 변수 있을 때)
-   - 추천 조합: B + C (rate → Moran/LISA → OLS → 잔차 Moran → lag/error or GWR)
-               A + B (points → Ripley/DBSCAN → polygon count → LISA)
+   - 추천 조합: C + B (variables 찾고 -> Moran' I 로 residual's autocorrelation 찾기! → lag/error or GWR) 
+                B + C (rate → Moran/LISA → OLS → 잔차 Moran → lag/error or GWR)
+                A + B (points → Ripley/DBSCAN → polygon count → LISA)
+              
 3. 🔧 표시 = 시험 데이터에 맞게 반드시 바꿀 곳
 4. 1시간마다 commit + push!!
 5. 🎯 블럭 = mark scheme (A 기준 + 감점 포인트). 배점은 4개 영역 각 25%:
@@ -704,6 +706,9 @@ Just because we have clustering doesn’t mean there will be patterns of spatial
 
 e.g. Before being able to calculate Moran’s I and any similar statistics, we need to first define a Wij spatial weights matrix
 
+weight matrix defines which areas count as neighbours and how much weight they receive.
+
+
 ```{r sa-weights, warning=FALSE}
 coordsW <- study %>%
   st_centroid() %>%
@@ -733,16 +738,19 @@ study.lw <- study_nb %>%
 ### Global statistics
 
 ```{r sa-global}
+# Global Moran’s I
 I_global <- study %>%
   pull(rate) %>%
   as.vector() %>%
   moran.test(., study.lw, zero.policy = TRUE)
 
+# Geary’s C
 C_global <- study %>%
   pull(rate) %>%
   as.vector() %>%
   geary.test(., study.lw, zero.policy = TRUE)
 
+# Getis Ord
 G_global <- study %>%
   pull(rate) %>%
   as.vector() %>%
@@ -754,6 +762,10 @@ G_global   # G > expected = high values cluster
 ```
 
 🔧 EXPLAIN: Moran's I = X (p = ...) → ...; Geary's C = ...; General G ...
+
+https://andrewmaclachlan.github.io/CASA0005repo/spatial-autocorrelation.html#summary
+https://mgimond.github.io/Spatial/13_autocorrelation.html
+
 
 ### Local Moran's I and Getis-Ord Gi\*
 
@@ -819,9 +831,31 @@ tm_shape(study) +
 
 🔧 EXPLAIN: hot spots in ..., cold spots in ...; Local Moran shows similarity (high-high OR low-low), Gi\* separates hot vs cold.
 
+https://mgimond.github.io/Spatial/13_autocorrelation.html
+
+Limitations: 
+  - calculating the neighbour is computationally intensive. Creates n^2 matrix. 
+  - Weight matrix is crucial for running 'spatially-lagged regression' or GWR
+  - Global measures can mask local trends (although local versions deal with this to an extent)
+  - Indices of spatial association can be a good summary of the system, but it's never possible to capture all complex spatial interactions in a single figure
+  - Cannot compare if they have different zones
+  - Finding where the clusters are **cannot** explain why are they there or can we explain what is happening.
+  
+
+
 ## 3C. Explaining the pattern: regression
 
 <!-- REMOVE: 변수는 이론/문헌 근거로 고르기 (그냥 다 넣지 말기!). 3-5개 정도. -->
+
+### Descriptive analysis
+```{r}
+# Descriptive analysis check!
+# TODO: histogram 그리기!!
+# Nomal distribution 인지 확인!! Skew 있나?
+
+```
+
+normal distribution 이고 skew 없으면 변수 선택!
 
 🔧 Independent variables and why (each linked to literature / theory). State the **assumption of representation** (e.g. "% social rented tenure is used as a proxy for deprivation"):
 
@@ -829,10 +863,6 @@ tm_shape(study) +
 
 - `x2` – ...
 
-```{r}
-# Descriptive statistic check!
-# TODO: histogram 그리기!!
-```
 
 ```{r reg-formula}
 # 🔧 one place to change the model
@@ -916,6 +946,8 @@ resid_moran
 
 ### Lag or error? (Lagrange Multiplier tests - need row standardised "W")
 
+EXPLAIN
+
 ```{r reg-lm-tests}
 lm.LMtests(model_ols, study.lw,
            test = c("LMerr", "LMlag", "RLMerr", "RLMlag"),
@@ -957,6 +989,9 @@ study %>%
   moran.test(., study.lw, zero.policy = TRUE) %>%
   tidy()
 ```
+
+EXPLAIN
+
 
 ### GWR (optional: if relationships may vary across space - non-stationarity)
 
