@@ -131,11 +131,12 @@ REMOVE: TODO
 - [ ] ...
 - [ ] Methods (point, autocorrelation, regression) 으로 답할 수 있는 질문.
 - [ ] Methods: (2가지만 쓰기!! 3XX)
-  - **Detecting spatial patterns** - points
-
+  - **Detecting spatial patterns** - Point Pattern Analysis
+    - e.g. “For any given London Borough, are the Blue Plaques within that borough distributed randomly or do they exhibit some kind of dispersed or clustered pattern?”
   - **Spatial autocorrelation** – similar values
-
+    - e.g. "Are the values (in this case the density of blue plaques) similar (or dissimilar) across the wards of London"
   - **Explaining spatial patterns** - spatial regression.
+    - e.g. "What are the factors that might lead to variation in Average GCSE point scores across the city?"
 
 <!-- -->
 
@@ -301,25 +302,13 @@ st_crs(boundary)$units     # must be "m" (not feet / degrees) for distances and 
 qtm(boundary)
 ```
 
-🔧 If the boundary covers a larger area than needed (e.g. England & Wales MSOAs → London), keep the polygons whose **centroid** falls inside the outline. Using the centroid avoids keeping polygons that only touch the edge.
-
-```{r subset-polygons}
-centroid_boundary <- boundary %>%
-  st_centroid()
-
-boundary <- boundary %>%
-  filter(lengths(st_within(centroid_boundary, outline)) > 0)
-
-qtm(boundary)
-nrow(boundary)
-```
 
 ### Points
 
 ```{r load-points, message=FALSE}
 points_raw <- read_csv(path_points,
                        na = c("", "NA", "n/a"),            # 🔧  NA 데이터.. c("",..) 목록에 있는것들 R이 recognize 할수 있는 "not                              available " 데이터로 변경해줌!
-                       skip = 2, # (Optional) skip = n to skip the first n lines (csv col names heading 그대로 읽히는 경우)
+                       # skip = 2, # (Optional) skip = n to skip the first n lines (csv col names heading 그대로 읽히는 경우)
                        locale = locale(encoding = "latin1")) %>%   #  🔧 specify Latin1 as encoding as there is a pound sign                                         (£) in one of the column headers
   clean_names()
 
@@ -376,6 +365,8 @@ REMOVE: TODO
 
 ### Points → sf
 
+🔧 Check the coordinates: copy a few lon/lat values into <https://www.latlong.net/> → are they in the right place? → WGS84 (EPSG 4326). Missing coordinates throw an error in `st_as_sf()`, so I filter them out first.
+
 ```{r points-sf}
 points <- points_raw %>%
   # 🔧 filter to the year / category of interest
@@ -383,6 +374,8 @@ points <- points_raw %>%
   # filter(type == "...") %>%
   # remove rows with missing coordinates (st_as_sf fails on NA)
   filter(!is.na(longitude) & !is.na(latitude)) %>%        # 🔧 column names
+  # 🔧 (optional) also drop obviously wrong coordinates, e.g. 0,0 or wrong hemisphere
+  # filter(longitude < 0 & latitude > 0) %>%               # e.g. New York (west / north)
   # longitude = x, latitude = y
   st_as_sf(., coords = c("longitude", "latitude"),
            crs = 4326) %>%
@@ -390,14 +383,58 @@ points <- points_raw %>%
   # remove exact duplicates (same attributes AND geometry)
   distinct()
 
-# keep only the points inside the study area (default operator = st_intersects)
-points_sub <- points[boundary, ]
-
 nrow(points_raw)
-nrow(points_sub)
+nrow(points)
 ```
 
-🔧 EXPLAIN: X points removed (missing coordinates / outside study area / duplicates). Possible bias: ...
+### Study area subset (week 6)
+
+<!-- REMOVE: week 6 Key advice - 무엇을 하고 싶은지 먼저 정하기
+     - Select by **attribute** (QGIS select by attribute) = dplyr filter()  e.g. filter(str_detect(GSS_CODE, "^E09")), filter(NAME == "Harrow")
+     - Select by **location** (QGIS select by location) = spatial subsetting  points[polygon, ]  (presence / absence)
+         default op = st_intersects / op = st_within = 완전히 안에 있는 것만
+     - st_intersects(A, B) = A 의 각 polygon 안에 있는 B 의 index list (count 할 때 lengths())
+     - 겹치는 부분을 잘라내기 = spatial **clipping**: st_intersection(), st_difference(), st_union(), st_sym_difference()
+     - 두 데이터 속성 합치기 = spatial **joining** st_join() (count 에는 쓰지 말기!) -->
+
+🔧 EXPLAIN: The boundary data covers a larger area than my study area, so I keep only the polygons in [study area]. I use **select by attribute** because the area codes identify [study area] directly (e.g. London borough codes start with `E09`), which is exact and avoids edge effects of a spatial operation.
+
+```{r subset-polygons}
+# 1) select by attribute (preferred if a code / name column identifies the study area)
+#    ⚠️ only works if the code tells you the area: e.g. borough codes E09 = London boroughs,
+#       but MSOA codes (E02...) don't say which city -> use 2) select by location
+boundary <- boundary %>%
+  dplyr::filter(str_detect(area_code, "^E09"))           # 🔧 column + code prefix
+  # dplyr::filter(name == "Harrow")                      # 🔧 or a single area
+
+# 2) OR select by location: polygons completely within the outline
+# boundary <- boundary[outline, , op = st_within]
+#    (default op = st_intersects would also keep neighbouring polygons that only touch the edge)
+#    if edge polygons are dropped because boundaries don't match exactly, use the centroid instead:
+# boundary <- boundary %>% filter(lengths(st_within(st_centroid(.), outline)) > 0)
+
+qtm(boundary)
+nrow(boundary)
+```
+
+Now keep only the points that fall inside the study area. This is spatial subsetting (select by location), which keeps or drops whole points and doesn't change their geometry.
+
+```{r subset-points}
+# default operator = st_intersects (points on the boundary line are kept)
+points_sub <- points[boundary, ]
+# points_sub <- points[boundary, , op = st_within]       # only points completely inside
+
+nrow(points)
+nrow(points_sub)
+
+# (optional) indices of points per polygon - same as select by location in QGIS
+# intersect_indices <- st_intersects(boundary, points_sub)
+
+# (optional) spatial clipping - for lines / polygons that cross the boundary
+# roads_clip <- st_intersection(roads, outline)
+```
+
+🔧 EXPLAIN: X features now from Y in the original dataset (missing coordinates / duplicates / outside study area). Possible bias: ...
 
 ```{r points-check-map}
 tmap_mode("plot")
@@ -476,9 +513,11 @@ REMOVE: TODO
 - [ ] **한계, 못한 거 등등 항상 mention 하기!!!** ex. regression autocorrelation\~\~
 - [ ] You must explain, and justify the analysis and decisions / What is a justification? \>\> A reason for doing something or support for your decision
 
-- [ ] (추가) 아래 모듈 A / B / C 중 **2개만** 남기기!
+- [ ] (추가) 아래 모듈 A / B / C 중 **2개만** 남기기! → 섹션 제목을 실제 method 이름으로 바꾸기 (ex. "3.1 Spatial autocorrelation")
 - [ ] (추가) 파라미터 선택 근거 (sigma, eps, MinPts, weight matrix, bandwidth) - mark scheme B 감점 포인트
 :::
+
+EXPLAIN (state) what your output shows as you go - interpretation can be written in conjunction with the analysis, so a separate section isn't always needed. e.g. *Ripley's K shows X, which means X, and so now I will progress with DBSCAN because ...*
 
 ## 3A. Point pattern analysis
 
@@ -494,6 +533,8 @@ sub_area <- boundary %>%
 points_ppa <- points_sub[sub_area, ]
 
 # observation window for spatstat (must be projected)
+# ⚠️ error "only projected coordinates can be used for ppp object" -> st_transform() first
+#    check units: e.g. NYC EPSG 2263 is in FEET -> use 6538 (metres) instead
 window <- as.owin(sub_area)
 plot(window)
 
@@ -538,6 +579,8 @@ K <- points_ppa.ppp %>%
 EXPLAIN...why i am using ripley's K and what does it show
 
 ### DBSCAN
+
+(Quadrat and Ripley’s K analysis are useful exploratory techniques for telling us if we have spatial clusters present in our point data, but they are not able to tell us WHERE in our area of interest the clusters are occurring. )
 
 🔧 WHY eps / MinPts: eps from Ripley's K (largest bulge ≈ X m) and the knee of the kNN distance plot; MinPts = ... because ...
 EXPLAIN...why i am using DBSCAN, what does it show and:
@@ -657,6 +700,15 @@ G_global   # G > expected = high values cluster
 🔧 EXPLAIN: Moran's I = X (p = ...) → ...; Geary's C = ...; General G ...
 
 ### Local Moran's I and Getis-Ord Gi*
+
+Local Moran's I is:
+
+- The difference between a value and the global mean \* the (weighted) differences between its neighbours and the global mean
+- Standardised by the variance (how much values vary about the mean), so values are comparable
+- Z-score is how many standard deviations a value is away (above or below) from the mean → ±1.65 (90%), ±1.96 (95%), ±2.58 (99%)
+- High positive z = similar values cluster (high-high OR low-low); negative z = spatial outlier (high next to low)
+
+Getis-Ord Gi\* compares the local sum (value + neighbours) with the global sum, so it separates **hot spots** (high values) from **cold spots** (low values).
 
 ```{r sa-local}
 I_local <- study %>%
@@ -1002,6 +1054,7 @@ REMOVE: TODO
 
 - [ ] ...
 - [ ] Saying what the interesting output shows (but not literally everything), ideally with a story not an automated list.
+- [ ] (추가) EXPLAIN (state) what your output shows.. you might do this in conjunction with the analysis so a separate section isn't always needed....For example...Ripley's K shows X, which means X and so now i will progress with DBSCAN because....
 :::
 
 - 🔧 Result 1 → **name the places** (e.g. "hot spots in [borough/area names]") → why there → link to policy/literature
@@ -1028,6 +1081,8 @@ REMOVE: TODO
 - [ ] Discuss limitations and possible extensions.
 :::
 
+<!-- REMOVE: 예시 (NY evictions practice question) - 제출 전 삭제!! 아래 Discuss 질문 형태만 참고
+
 **Discuss:**
 
 - Example)
@@ -1052,11 +1107,18 @@ REMOVE: TODO
 - How could i do spatial auto correlation on this? What would that show?
 
 - Have you answered your research question, yes, no probably maybe!
+
+- Now, what could be related to this? After a very quick Google it appears these locations have a higher percent of the population living in poverty: <https://www.visualizingeconomics.com/blog/2007/09/22/new-york-city-poverty-map> Although, this map is from 2007 and poverty itself is not defined. But it appears these clusters identified are related to some underlying variable that we haven't accounted for here.
+
 Notes
 
 **do not just just stop and say there are clusters...** think about what it means or what other analysis you could do What would the client (New York City) be happy with from the analysis The exam is timed and you need to tactically score across all criteria - do not spend 4 hours trying to make something perfect. Get the basics down first then make parts better - we will cover this in future weeks too.
 
+END OF REMOVE EXAMPLE -->
 
+
+
+**Constraints (Limitations):** 🔧 spatial / temporal limits of the data, omissions from the set task, what I decided was reasonable to analyse in 6 hours ...
 
 **Data limitations / bias:** 🔧 reporting bias, location accuracy (snapped points), temporal mismatch between census and points, population ≠ people present (e.g. city centre commuters/visitors) ...
 
@@ -1079,7 +1141,10 @@ After using this tool/service, the author reviewed and edited the content as nee
 
 # References
 
+<!-- REMOVE: TODO - 온라인 코드 복사했으면 링크/출처 꼭 표시!! (시험 안내: "If you copy a section of code from an online source please provide a relevant link or acknowledgment") + 추가로 찾은 data 의 URL -->
+
 - 🔧 [Title](URL)
+- 🔧 Code adapted from: [source](URL)
 
 ------------------------------------------------------------------------
 
@@ -1127,6 +1192,7 @@ After using this tool/service, the author reviewed and edited the content as nee
 
 - [ ] Moodle 에 pdf 제출!! (raw \*.rmd 그대로 워드에 복붙해서 pdf export!)
 
+- [ ] (추가) **graphical output ≥1 + mapped output ≥1** (시험 필수 요구사항!)
 - [ ] (추가) 사용 안 한 method 모듈 삭제
 - [ ] (추가) 🔧 표시 전부 지우기
 
