@@ -335,7 +335,7 @@ REMOVE: TODO
 ### Data evaluation
 
 | Dataset | Source / year | Format & CRS | Unit | Notes (NA, bias, accuracy) |
-|---------------|---------------|---------------|---------------|---------------|
+|----|----|----|----|----|
 | 🔧 Points (e.g. incidents) | URL | csv, WGS84 (4326) | point | snapped/approximate locations? under-reporting? |
 | 🔧 Boundaries (e.g. MSOA) | URL | shp, BNG (27700) | polygon | MAUP |
 | 🔧 Census / attributes | URL | csv | polygon code | year mismatch with points? |
@@ -764,6 +764,8 @@ points_ppa.ppp %>%
   plot(., pch = 16, cex = 0.5, main = "Points in [sub-area]")   # 🔧
 ```
 
+EXPLAIN
+
 ### Kernel density estimation
 
 One way to summarise your point data is to plot the density of your
@@ -776,6 +778,8 @@ points_ppa.ppp %>%
   density(., sigma = 500) %>%
   plot(main = "KDE (sigma = 500m)")
 ```
+
+EXPLAIN
 
 ### Quadrat test (optional)
 
@@ -836,9 +840,6 @@ are occurring.
   other points / how to select value?: use the **Ripley's K buldge** -
   where the line shows the greatest difference to the theoretical value
   from a few slides ago...around 700 meters / or use kNNdistplot to
-
-<!-- -->
-
 - Minimum number of points to search for (**MinPts**)
 
 🔧 WHY eps / MinPts: eps from Ripley's K (largest bulge ≈ X m) and the
@@ -1409,8 +1410,12 @@ REMOVE: TODO
 
 - 🔧 Result 1 → **name the places** (e.g. "hot spots in [borough/area
   names]") → why there → link to policy/literature
+
 - 🔧 Result 2 → ...
+
 - Did I answer the research question? Can I reject the null hypothesis?
+
+  EXPLAIN summarise findings
 
 ## 4.2 Reflection (Discussion)
 
@@ -1481,6 +1486,8 @@ population ≠ people present (e.g. city centre commuters/visitors) ...
 
 **Method limitations:** 🔧 MAUP, choice of weight matrix, eps/MinPts,
 correlation ≠ causation, ecological fallacy ...
+
+**Outputs:**
 
 **Implications for policy:** 🔧 where should resources be targeted and
 why ...
