@@ -320,16 +320,23 @@ explore factors that might influence ASB rates. Qualification,
 unemployment, health and disability were excluded as they are
 constituent dimensions of the household deprivation measure and would
 introduce multicollinearity. Given the time available for this project,
-the analysis focuses on household deprivation and housing tenure. An
-area-level approach was considered more appropriate than point pattern
-analysis, because ASB locations in police.uk are anonymised and may be
-inaccurate, and because the Census explanatory variables are only
-available as area aggregates. The ASB report rate is defined as the
-number of ASB reports per 1,000 usual residents in each MSOA. The most
-recent 12 months of data (November 2025 to October 2026) were selected
-to avoid pandemic-affected periods and to provide a baseline immediately
-before the new ASB powers under the Crime and Policing Act 2026 took
-effect.
+the analysis focuses on household deprivation and housing tenure.
+
+An area-level approach was considered more appropriate than point
+pattern analysis for few reasons. First, police.uk anonymises ASB
+locations by snapping each incident to the nearest pre-defined map
+point, so many incidents share identical coordinates; such duplicate
+points violate the assumptions of point pattern methods, while removing
+them would discard most of the data. Second, the research question seeks
+to explain variation in ASB using Census variables that are only
+available as area aggregates, so ASB must be analysed at the same
+spatial unit.
+
+The ASB report rate is defined as the number of ASB reports per 1,000
+usual residents in each MSOA. The most recent 12 months of data
+(November 2025 to October 2026) were selected to avoid pandemic-affected
+periods and to provide a baseline immediately before the new ASB powers
+under the Crime and Policing Act 2026 took effect.
 
 **Research Question**: "What are the factors that might lead to
 variation in ASB report rates across London MSOAs between November 2025
@@ -340,6 +347,8 @@ London that might affect the rate of ASB reported.
 
 **Null hypothesis**: There is *no* relationship between ASB report rates
 and other observed variables across London MSOAs.
+
+(I used Claude code to fix the sentence clarity based on the my draft.)
 
 ## 1.3 Plan
 
@@ -359,22 +368,7 @@ REMOVE: TODO
 - [ ] State **assumptions** and describe **limitations**.
 :::
 
-- Data
-
-  - What do i have
-  - What does it contain
-  - What are the NA values - do they matter
-  - Who collected the data - will they have any bias (e.g. remember
-    gerrymandering / using data for a )
-  - Is there any accuracy information associated with the data -
-    probably not
-  - What is the CRS - is that useful
-  - Do i need anything else or what might be useful
-
-- How will I wrangle the data (based on the previous points) to apply
-  the methods
-
-  - 
+- 
 
 - What are the **limitations** and **assumptions** (of either the data
   or the analysis)
@@ -383,7 +377,7 @@ REMOVE: TODO
 
 ### Wrangling plan
 
-1.  🔧 Read data, fix NAs (`na =`), clean column names, check column
+1.  Read data, fix NAs (`na =`), clean column names, check column
     classes
 2.  Re-project everything to a local projected CRS (🔧 EPSG: ...) so
     distances / areas are in metres
