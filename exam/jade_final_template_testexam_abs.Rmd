@@ -133,7 +133,7 @@ questions and your analysis plan**. With this you can write out your
     - Allowing Community Safety Accreditation Scheme officers to issue
       penalty notices
 
-\~\~\~\~
+\~\~\~\~ 설명 설명
 
 ### Evaluation of research datasets.
 
@@ -320,7 +320,7 @@ explore factors that might influence ASB rates. Qualification,
 unemployment, health and disability were excluded as they are
 constituent dimensions of the household deprivation measure and would
 introduce multicollinearity. Given the time available for this project,
-the analysis focuses on household deprivation and housing tenure.
+the analysis focuses on household deprivation.
 
 An area-level approach was considered more appropriate than point
 pattern analysis for few reasons. First, police.uk anonymises ASB
@@ -338,15 +338,14 @@ usual residents in each MSOA. The most recent 12 months of data
 periods and to provide a baseline immediately before the new ASB powers
 under the Crime and Policing Act 2026 took effect.
 
-**Research Question**: "What are the factors that might lead to
-variation in ASB report rates across London MSOAs between November 2025
-and October 2026?"
+**Research Question**: "Is MSOA-level household deprivation associated
+with ASB report rates in London between November 2025 and October 2026?"
 
-**Hypothesis**: There are other observable factors occurring in MSOAs in
-London that might affect the rate of ASB reported.
+**Hypothesis**: MSOAs with a higher proportion of deprived households
+tend to have higher ASB report rates.
 
-**Null hypothesis**: There is *no* relationship between ASB report rates
-and other observed variables across London MSOAs.
+**Null hypothesis**: The population linear association between household
+deprivation and ASB report rates is zero (slope = 0).
 
 (I used Claude code to fix the sentence clarity based on the my draft.)
 
