@@ -65,7 +65,7 @@ REMOVE: TODO
 
 - [x] 문제 간략 요약
 
-- [ ] 관련 **Policy** 찾기! (ex. \~\~\~) (최근 관련 policy 찾는데 AI
+- [x] 관련 **Policy** 찾기! (ex. \~\~\~) (최근 관련 policy 찾는데 AI
   활용가능! AI 쓴 문단에 꼭 표시!!
 
 - [x] **Data bias** 꼭 고려!!! (ex. Selection Bias / Sampling Bias /
@@ -82,7 +82,7 @@ REMOVE: TODO
 - [x] Look at what the datasets contains – spatial extent & distribution
   (can open & explore quickly in QGIS)
 
-- [ ] 몇 년도 데이터인지, 어떤 컬럼인지, …. fully 설명하기
+- [x] 몇 년도 데이터인지, 어떤 컬럼인지, …. fully 설명하기
 
 - [ ] What is the **CRS** of your different datasets? Do you need to
   re-project any? **(Local CRS 있으면 쓰기!!,** (US feet
@@ -95,7 +95,7 @@ REMOVE: TODO
 
   - [ ] lat, lon (spatial data) 도 **NA** 확인!!
 
-- [ ] Notice any **biases** in the data as you explore? / Who collected
+- [x] Notice any **biases** in the data as you explore? / Who collected
   the data - will they have any **bias** (e.g. remember gerrymandering /
   using data for a )
 
@@ -105,14 +105,11 @@ REMOVE: TODO
 - [ ] After looking at the given datasets, do you think you need
   anything else? What might be useful?
 
-- [ ] **constraints!! (**error .. 이빅션문제 ex) outside of new york..)
+- [x] **constraints!! (**error .. 이빅션문제 ex) outside of new york..)
 
 Answering these questions will help you refine your **specific research
 questions and your analysis plan**. With this you can write out your
 **initial project scope.**
-
-- [ ] (추가) 관련 **literature** 1-2개 (mark scheme A: policy +
-  literature)
 :::
 
 - **Background:** The UK Government enacted a new Crime and Policing Act
@@ -123,8 +120,8 @@ questions and your analysis plan**. With this you can write out your
 - **Context / policy:**
   - The UK Government enacted a new Crime and Policing Act on 26 October
     2026 to further tackle anti-social behaviour (ASB). This will
-    enhance the powers of police and local agencies under the original
-    2014 Act with:
+    enhance the **powers of police** and local agencies under the
+    original 2014 Act with:
     - New respect orders - these will ban offenders from certain
       activities relating to their past ASB. Breaching the orders will
       be considered a criminal offence
@@ -138,107 +135,133 @@ questions and your analysis plan**. With this you can write out your
 
 ### Evaluation of research datasets.
 
-- **Police ASB data (**<https://data.police.uk/data/archive/>**)** :
+- **Police ASB data**:
 
-  - Individual crime and anti-social behaviour (ASB) incidents,
-    including street-level location information and subsequent police
-    and court outcomes associated with the crime.
+  - **Source**: <https://data.police.uk/data/archive/>
 
-  - Time period: from Nov 2023 to Oct **2026**
+  - **Time period**: **from Nov 2023 to Oct 2026**
 
-  - Geographic Coverage: England, Wales, Northern Ireland
+  - **Format & CRS:**
 
-  - **Columns** (<https://data.police.uk/about/#columns>): Reported by,
-    Falls within, Longitude and Latitude, LSOA code and LSOA name, Crime
-    type, Last outcome category, Context
+  - **Unit**: point
 
-  - **Constraints:**
+  - **Columns**: Reported by, Falls within, Longitude and Latitude, LSOA
+    code and LSOA name, Crime type, Last outcome category, Context
+    (<https://data.police.uk/about/#columns>)
 
-    - **Location accuracy.** Inconsistent geocoding policies in police
-      forces mean we cannot be confident that the location data provided
-      is fully accurate or consistent.
+  - **Notes:**
 
-    - **Court Result matching.** There is no unique identifier for
-      crimes that runs from the police service to the CPS and onwards to
-      the Courts
+    - Individual crime and anti-social behaviour (ASB) incidents,
+      including street-level location information and subsequent police
+      and court outcomes associated with the crime.
 
-    - **Double counting of ASB and Crime.** We suspect that there may be
-      six police forces who are duplicating certain types of ASB
-      incidents in their uploads.
+    - Geographic Coverage: England, Wales, Northern Ireland
 
-    - **Constantly changing data.** The data that forces upload to this
-      site is a snapshot in time at the end of a particular month.
+    - **Constraints:**
 
-    - **Missing outcome data.** Neither the British Transport Police nor
-      the Police Service of Northern Ireland provide outcome data.
+      - **Location accuracy.** Inconsistent geocoding policies in police
+        forces mean we cannot be confident that the location data
+        provided is fully accurate or consistent.
 
-  - Bias?: It was ‘reported’ rather than an ‘incident’ (Reporting Bias)
+      - **Court Result matching.** There is no unique identifier for
+        crimes that runs from the police service to the CPS and onwards
+        to the Courts
 
-    - Do recorded incidents represent all ASB, or only what is reported?
+      - **Double counting of ASB and Crime.** We suspect that there may
+        be six police forces who are duplicating certain types of ASB
+        incidents in their uploads.
 
-    - Could the recording process vary geographically?
+      - **Constantly changing data.** The data that forces upload to
+        this site is a snapshot in time at the end of a particular
+        month.
 
-- **London boundary data**
-  (<https://data.london.gov.uk/dataset/statistical-gis-boundary-files-london/>):
+      - **Missing outcome data.** Neither the British Transport Police
+        nor the Police Service of Northern Ireland provide outcome data.
 
-  - **2021** london boundaries
+    - **Bias**?: It was ‘reported’ rather than an ‘incident’ (Reporting
+      Bias)
 
-- **2021 MSOA boundary data
-  (**<https://alpha-ons-geoportal.hub.arcgis.com/maps/b8fb1d3a978043c9831cdde3a1c25024/about>**)**:
+      - Do recorded incidents represent all ASB, or only what is
+        reported?
 
-  - **2021** MSOA boundary
+      - Could the recording process vary geographically?
 
-- **2021 Census data**
-  (<https://www.nomisweb.co.uk/sources/census_2021_bulk>):
+- **London boundary data**:
 
-  - The 2021 Census was taken on 21st March 2021. (Which is affected by
-    COVID-19 pandemic including : geographic location of usual
-    residents, students, labour market, travel to work...)
+  - **Source**:
+    <https://data.london.gov.uk/dataset/statistical-gis-boundary-files-london/>
+  - **Time period**: **2021**
+  - **Format & CRS:** shp, BNG (27700)
+  - **Unit**: polygon
+  - **Columns**:
+  - **Notes:** MAUP?
+    - **2021** london boundaries
 
-  - – Household deprivation – Hours worked – Disability – General health
-    – Number of usual residents in households and communal
-    establishments – Highest level of qualification – Unemployment
-    history – Tenure
+- **2021 MSOA boundary data**:
+
+  - **Source**:
+    <https://alpha-ons-geoportal.hub.arcgis.com/maps/b8fb1d3a978043c9831cdde3a1c25024/about>
+  - **Time period**: **2021**
+  - **Format & CRS:** shp, BNG (27700)
+  - **Unit**: polygon
+  - **Columns**:
+  - **Notes:**
+    - **2021** MSOA boundary
+
+- **2021 Census data**:
+
+  - **Source**: <https://www.nomisweb.co.uk/sources/census_2021_bulk>
+
+  - **Time period**: **2021**
+
+  - **Format & CRS:** csv, ????
+
+  - **Unit**: polygon code
+
+  - **Columns**:
+
+    - – Household deprivation – Hours worked – Disability – General
+      health – Number of usual residents in households and communal
+      establishments – Highest level of qualification – Unemployment
+      history – Tenure
+
+  - **Notes:** Year mismatch with points?
+
+    - The 2021 Census was taken on 21st March 2021. Thus, the datasets
+      are affected by **COVID-19 pandemic** including : geographic
+      location of usual residents, students, labour market, travel to
+      work...)
 
 - **Gambling commission licensed premises**:
 
-  - point locations for records in the Gambling Commission's
-    downloadable register of gambling premises in Great Britain.
+  - **Source**:
+    <https://data.geods.ac.uk/dataset/gambling-commission-licensed-premises>
 
-  - Temporal coverage: **August 2026**
+  - **Time period**: **August 2026**
 
-  - The Gambling Commission states that it does not issue premises
-    licences and cannot assure the completeness or accuracy of the
-    register;
+  - **Format & CRS:** csv (?)
 
-  - A row represents a record in the Commission download, not
-    necessarily a unique physical site: an address may appear more than
-    once where activities or operator records differ.
+  - **Unit**: Point
 
-  - Locations are postcode grid-reference points rather than surveyed
-    building entrances or parcel centroids, so they are **suitable for
-    area-level analysis** and visualisation but should **NOT** be
-    treated as exact premises locations.
+  - **Columns**:
 
-### Constraints
+  - **Notes:**
 
-- TODO: You may also wish to identify any **constraints** around the
-  data you have been instructed to analyse or obvious omissions from the
-  set task that could limit what will be produced in this short project.
-  These could relate to **spatial or temporal limitations** in the
-  dataset, what you decide is reasonable to analyse or anything else
-  that is relevant.
+    - Point locations for records in the Gambling Commission's
+      downloadable register of gambling premises in Great Britain.
 
-- Temporal limitations between ASB dataset which covers 2023 - 2026,
-  while Census dataset & spatial dataset cover 2021.
+    - The Gambling Commission states that it does not issue premises
+      licences and cannot assure the completeness or accuracy of the
+      register;
 
-- As this report should be covered in 6hrs, I cannot fully cover all
-  factors, thus I made assumption from given census dataset....\~\~\~\~
+    - A row represents a record in the Commission download, not
+      necessarily a unique physical site: an address may appear more
+      than once where activities or operator records differ.
 
-  - Household deprivation
-  - 
-
-- Census datasets is affected by COVID-19 pandamic. ....
+    - Locations are postcode grid-reference points rather than surveyed
+      building entrances or parcel centroids, so they are **suitable for
+      area-level analysis** and visualisation but should **NOT** be
+      treated as exact premises locations.
 
 ## 1.2 Research Question
 
@@ -331,7 +354,7 @@ REMOVE: TODO
   - What is the CRS - is that useful
   - Do i need anything else or what might be useful
 
-- How will i wrangle the data (based on the previous points) to apply
+- How will I wrangle the data (based on the previous points) to apply
   the methods
 
   - 
@@ -340,15 +363,6 @@ REMOVE: TODO
   or the analysis)
 
 - plan to process & analyse + **Why that is relevant**
-
-### Data evaluation
-
-| Dataset | Source / year | Format & CRS | Unit | Notes (NA, bias, accuracy) |
-|---------------|---------------|---------------|---------------|---------------|
-| 🔧 Points (e.g. incidents) | URL | csv, WGS84 (4326) | point | snapped/approximate locations? under-reporting? |
-| 🔧 Boundaries (e.g. MSOA) | URL | shp, BNG (27700) | polygon | MAUP |
-| 🔧 Census / attributes | URL | csv | polygon code | year mismatch with points? |
-| 🔧 Extra data (optional) | URL |  |  |  |
 
 ### Wrangling plan
 
@@ -372,6 +386,19 @@ REMOVE: TODO
 
 - 🔧 Data: ...
 - 🔧 Method: ... (e.g. choice of weight matrix, MAUP, eps/MinPts choice)
+- TODO: You may also wish to identify any **constraints** around the
+  data you have been instructed to analyse or obvious omissions from the
+  set task that could limit what will be produced in this short project.
+  These could relate to **spatial or temporal limitations** in the
+  dataset, what you decide is reasonable to analyse or anything else
+  that is relevant.
+- Temporal limitations between ASB dataset which covers 2023 - 2026,
+  while Census dataset & spatial dataset cover 2021.
+- As this report should be covered in 6hrs, I cannot fully cover all
+  factors, thus I made assumption from given census dataset....\~\~\~\~
+  - Household deprivation
+  - **TODO**: \~\~\~\~
+- Census datasets is affected by COVID-19 pandamic. ....
 
 # 2. Data processing
 
