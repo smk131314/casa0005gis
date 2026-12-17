@@ -759,13 +759,83 @@ tm_shape(asb_london) +
   tm_dots(fill = "blue", size = 0.05)
 ```
 
-TODO: continue
+TODO: continue from HERE
 
 ### Count points per polygon, join census, normalised
 
-⚠️ `st_join()` + `group_by()/summarise(n())` counts polygons with **no**
-points as 1 (it is a left join). So I count with
-`lengths(st_intersects())`, which returns 0 for empty polygons.
+`st_join()` followed by `group_by()`/`summarise(n())` counts polygons with no points as 1, because it is a left join. ASB points are therefore counted with `lengths(st_intersects())`, which returns 0 for empty polygons.
+
+The two Census tables are first joined to each other by MSOA code. Only the columns needed for the analysis are kept, and the row counts are checked so that the join does not duplicate records.
+
+```{r}
+# Check the exact column names first
+names(census_residents)
+names(census_deprivation)
+
+residents <- census_residents %>%
+  dplyr::select(geography_code, residence_type_total_measures_value)
+
+deprivation <- census_deprivation %>%
+  dplyr::select(geography_code, hh_total = household_deprivation_total_all_households_measures_value, hh_not_deprived = household_deprivation_household_is_not_deprived_in_any_dimension_measures_value)
+
+attr_data <- residents %>%
+  left_join(deprivation, by = "geography_code")
+
+# Join checks: one row per MSOA, no duplicated codes
+nrow(residents) == nrow(attr_data)
+sum(duplicated(attr_data$geography_code))
+
+```
+
+```{r}
+study <- msoa_london %>%
+  mutate(asb_count = lengths(st_intersects(., asb_london))) %>%
+  left_join(attr_data,
+            by = c("code" = "geography_code")) %>%
+  # rate per 1,000 residents (controls for population size)
+  mutate(asb_rate     = asb_count / residence_type_total_measures_value * 1000,
+         # % of households deprived in at least one dimension
+         pct_deprived = (hh_total - hh_not_deprived) / hh_total * 100) %>%
+  dplyr::select(code, name,
+                asb_count, residence_type_total_measures_value, asb_rate, pct_deprived)
+
+# Join checks
+nrow(study) == nrow(msoa_london)       # no duplicated MSOAs after the join
+sum(study$asb_count) == nrow(asb_london)  # every point counted once
+sum(study$asb_count == 0)              # MSOAs with no ASB
+summary(study)                         # any NA after the join?
+```
+
+
+<!-- If sum(asb_count) != nrow(asb_london), some points fall in gaps or overlaps between MSOA polygons: report the difference. -->
+
+
+```{r maps-rate-deprivation}
+tmap_mode("plot")
+
+# Quantile classes because the ASB rate is strongly skewed
+map_rate <- tm_shape(study) +
+  tm_polygons(fill = "asb_rate",
+              fill.scale = tm_scale_intervals(style = "quantile", n = 5),
+              fill.legend = tm_legend(title = "ASB per 1,000 residents"),
+              col_alpha = 0.3) +
+  tm_title("ASB report rate (Nov 2025 - Oct 2026)")
+
+map_dep <- tm_shape(study) +
+  tm_polygons(fill = "pct_deprived",
+              fill.scale = tm_scale_intervals(style = "quantile", n = 5),
+              fill.legend = tm_legend(title = "% deprived households"),
+              col_alpha = 0.3) +
+  tm_title("Household deprivation (Census 2021)")
+
+tmap_arrange(map_rate, map_dep, ncol = 2)
+```
+
+<!-- EXPLAIN (draft) -->
+The highest ASB rates are concentrated in [central / specific areas], while [describe deprivation pattern]. The two patterns [overlap / differ] in [areas], which gives a first visual indication of the relationship tested in the regression.
+
+
+
 
 ```{r count-join}
 study <- boundary %>%
