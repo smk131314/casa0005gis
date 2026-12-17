@@ -188,12 +188,16 @@ questions and your analysis plan**. With this you can write out your
 - **2021 Census data**
   (<https://www.nomisweb.co.uk/sources/census_2021_bulk>):
 
-  - **2021 Census data**
+  - The 2021 Census was taken on 21st March 2021. (Which is affected by
+    COVID-19 including : geographic location of usual residents,
+    students, labour market, travel to work...)
 
   - – Household deprivation – Hours worked – Disability – General health
     – Number of usual residents in households and communal
     establishments – Highest level of qualification – Unemployment
     history – Tenure
+
+  - 
 
 - **Gambling commission licensed premises**:
 
