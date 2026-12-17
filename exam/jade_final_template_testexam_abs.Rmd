@@ -189,15 +189,13 @@ questions and your analysis plan**. With this you can write out your
   (<https://www.nomisweb.co.uk/sources/census_2021_bulk>):
 
   - The 2021 Census was taken on 21st March 2021. (Which is affected by
-    COVID-19 including : geographic location of usual residents,
-    students, labour market, travel to work...)
+    COVID-19 pandemic including : geographic location of usual
+    residents, students, labour market, travel to work...)
 
   - – Household deprivation – Hours worked – Disability – General health
     – Number of usual residents in households and communal
     establishments – Highest level of qualification – Unemployment
     history – Tenure
-
-  - 
 
 - **Gambling commission licensed premises**:
 
@@ -221,19 +219,23 @@ questions and your analysis plan**. With this you can write out your
 
 ### Constraints
 
-- TODO:
+- TODO: You may also wish to identify any **constraints** around the
+  data you have been instructed to analyse or obvious omissions from the
+  set task that could limit what will be produced in this short project.
+  These could relate to **spatial or temporal limitations** in the
+  dataset, what you decide is reasonable to analyse or anything else
+  that is relevant.
 
-  - You may also wish to identify any **constraints** around the data
-    you have been instructed to analyse or obvious omissions from the
-    set task that could limit what will be produced in this short
-    project. These could relate to spatial or temporal limitations in
-    the dataset, what you decide is reasonable to analyse or anything
-    else that is relevant.
-  - Temporal limitations between ASB dataset which covers 2023 - 2026,
-    while Census dataset & spatial dataset cover 2021.
-  - As this report should be covered in 6hrs, it Cannot fully cover all
-    factors, so according to \~\~\~\~
-  - Reporting bias...
+- Temporal limitations between ASB dataset which covers 2023 - 2026,
+  while Census dataset & spatial dataset cover 2021.
+
+- As this report should be covered in 6hrs, I cannot fully cover all
+  factors, thus I made assumption from given census dataset....\~\~\~\~
+
+  - Household deprivation
+  - 
+
+- Census datasets is affected by COVID-19 pandamic. ....
 
 ## 1.2 Research Question
 
