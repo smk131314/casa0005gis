@@ -335,7 +335,7 @@ REMOVE: TODO
 ### Data evaluation
 
 | Dataset | Source / year | Format & CRS | Unit | Notes (NA, bias, accuracy) |
-|----|----|----|----|----|
+|---------------|---------------|---------------|---------------|---------------|
 | 🔧 Points (e.g. incidents) | URL | csv, WGS84 (4326) | point | snapped/approximate locations? under-reporting? |
 | 🔧 Boundaries (e.g. MSOA) | URL | shp, BNG (27700) | polygon | MAUP |
 | 🔧 Census / attributes | URL | csv | polygon code | year mismatch with points? |
@@ -466,6 +466,7 @@ points_raw <- read_csv(path_points,
                        # skip = 2, # (Optional) skip = n to skip the first n lines (csv col names heading 그대로 읽히는 경우)
                        locale = locale(encoding = "latin1")) %>%   #  🔧 specify Latin1 as encoding as there is a pound sign                                         (£) in one of the column headers
   clean_names()
+
 
 # check all columns have been read in with the correct class
 Datatypelist <- points_raw %>%
