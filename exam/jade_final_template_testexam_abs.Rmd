@@ -133,9 +133,6 @@ questions and your analysis plan**. With this you can write out your
     - Allowing Community Safety Accreditation Scheme officers to issue
       penalty notices
 
-My initial approach is Exploring factors that might influence ASB rate
-using Census dataset.
-
 ### Evaluation of research datasets.
 
 - **Police ASB data**:
@@ -234,12 +231,16 @@ using Census dataset.
       establishments – Highest level of qualification – Unemployment
       history – Tenure
 
-  - **Notes:** Year mismatch with points?
+  - **Notes:**
 
     - The 2021 Census was taken on 21st March 2021. Thus, the datasets
       are affected by **COVID-19 pandemic** including : geographic
       location of usual residents, students, labour market, travel to
       work...)
+    - The dimensions of Household deprivation used to classify
+      households are indicators based on four selected household
+      characteristics. : Education + Employment + Health + Housing
+      ([Source](https://www.ons.gov.uk/datasets/TS011/editions/2021/versions/6))
 
 - **Gambling commission licensed premises**:
 
@@ -313,22 +314,20 @@ REMOVE: TODO
 :::
 
 After looking into datasets and considering background, I want to
-explore factors that might influence ASB rate.
+explore factors that might influence ASB rates. Qualification,
+unemployment, health and disability were excluded as they are
+constituent dimensions of the household deprivation measure and would
+introduce multicollinearity. Considering the given time limit for this
+report, I will start from 'Household deprivation' and ' Tenure'
 
-**Research Question**: 🔧 e.g. *"Is the [rate of X] per [unit] spatially
-clustered across [study area] in [year], and which socio-economic
-factors are associated with it?"*
+**Research Question**: "What are the factors that might lead to
+variation in density of ASB reports across the city in 2021?"
 
-**Hypothesis**: 🔧 e.g. *[X] rates are positively spatially
-autocorrelated, and are associated with [variable 1] and [variable 2].*
+**Hypothesis**: There are other observable factors occurring in Wards in
+London that might affect the density of ASB reported.
 
-**Null hypothesis**: 🔧 e.g. *[X] rates are randomly distributed across
-[study area] (complete spatial randomness) and there is no relationship
-between [X] rates and the observed variables.* / (ex. there is *no*
-relationship between exam scores and other observed variables across
-London.) (ex. The null hypothesis that I am going to test empirically is
-that there is no relationship \* with points \* densities of community
-districts \* with other factors that across New York)
+**Null hypothesis**: There is *no* relationship between density of ASB
+and other observed variables across London.
 
 ## 1.3 Plan
 
@@ -402,7 +401,7 @@ REMOVE: TODO
   while Census dataset & spatial dataset cover 2021.
 - As this report should be covered in 6hrs, I cannot fully cover all
   factors, thus I made assumption from given census dataset....\~\~\~\~
-  - Household deprivation
+  - 'Household deprivation' and 'Tenure'
   - **TODO**: \~\~\~\~
 - Census datasets is affected by COVID-19 pandamic. ....
 
