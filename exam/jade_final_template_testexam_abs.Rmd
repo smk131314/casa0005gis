@@ -99,10 +99,10 @@ REMOVE: TODO
   the data - will they have any **bias** (e.g. remember gerrymandering /
   using data for a )
 
-- [ ] What are the limitations of the data? How will this influence the
+- [x] What are the limitations of the data? How will this influence the
   interpretation of my results?
 
-- [ ] After looking at the given datasets, do you think you need
+- [x] After looking at the given datasets, do you think you need
   anything else? What might be useful?
 
 - [x] **constraints!! (**error .. 이빅션문제 ex) outside of new york..)
@@ -133,6 +133,9 @@ questions and your analysis plan**. With this you can write out your
     - Allowing Community Safety Accreditation Scheme officers to issue
       penalty notices
 
+My initial approach is Exploring factors that might influence ASB rate
+using Census dataset.
+
 ### Evaluation of research datasets.
 
 - **Police ASB data**:
@@ -141,7 +144,7 @@ questions and your analysis plan**. With this you can write out your
 
   - **Time period**: **from Nov 2023 to Oct 2026**
 
-  - **Format & CRS:**
+  - **Format & CRS:** csv, ???
 
   - **Unit**: point
 
@@ -190,11 +193,17 @@ questions and your analysis plan**. With this you can write out your
 
   - **Source**:
     <https://data.london.gov.uk/dataset/statistical-gis-boundary-files-london/>
+
   - **Time period**: **2021**
-  - **Format & CRS:** shp, BNG (27700)
+
+  - **Format & CRS:** shp, EPSG:27700
+
   - **Unit**: polygon
+
   - **Columns**:
+
   - **Notes:** MAUP?
+
     - **2021** london boundaries
 
 - **2021 MSOA boundary data**:
@@ -202,7 +211,7 @@ questions and your analysis plan**. With this you can write out your
   - **Source**:
     <https://alpha-ons-geoportal.hub.arcgis.com/maps/b8fb1d3a978043c9831cdde3a1c25024/about>
   - **Time period**: **2021**
-  - **Format & CRS:** shp, BNG (27700)
+  - **Format & CRS:** shp, EPSG:27700
   - **Unit**: polygon
   - **Columns**:
   - **Notes:**
@@ -239,7 +248,7 @@ questions and your analysis plan**. With this you can write out your
 
   - **Time period**: **August 2026**
 
-  - **Format & CRS:** csv (?)
+  - **Format & CRS:** csv, ???
 
   - **Unit**: Point
 
@@ -303,11 +312,8 @@ REMOVE: TODO
 - [ ] (추가) variation 을 제안한다면 (특정 연도 등) 이유를 명확히!
 :::
 
-- Exploring if ABS rates (and any other related dataset(s)) are
-  spatially similar across London.
-
-- Exploring factors that might influence ASB rate.You will need to make
-  some assumptions on representation with the independent variables.
+After looking into datasets and considering background, I want to
+explore factors that might influence ASB rate.
 
 **Research Question**: 🔧 e.g. *"Is the [rate of X] per [unit] spatially
 clustered across [study area] in [year], and which socio-economic
@@ -436,10 +442,10 @@ library(spgwr)
 # 🔧 ---- SETTINGS: change only this chunk first ----
 my_crs <- 27700            # 🔧 local projected CRS (UK = 27700, NYC = 6538 (m), SF = 7131 ...) - check units are metres!
 
-path_boundary  <- "data/prac7_data/statistical-gis-boundaries-london/ESRI/London_Ward.shp"      # 🔧 study area polygons (e.g. MSOA / wards / tracts)
-path_outline   <- "data/asb/outline.shp"       # 🔧 outer boundary (e.g. London) - delete if not needed
-path_points    <- "data/asb/2026-10 (1)/2026-10/2026-10-city-of-london-street.csv"        # 🔧 point data (csv with lon/lat)
-path_attribute <- "data/census.csv"        # 🔧 census / attribute table
+path_boundary  <- "../data/prac7_data/statistical-gis-boundaries-london/ESRI/London_Ward.shp"      # 🔧 study area polygons (e.g. MSOA / wards / tracts)
+path_outline   <- "../data/asb/outline.shp"       # 🔧 outer boundary (e.g. London) - delete if not needed
+path_points    <- "../data/asb/2026-10 (1)/2026-10/2026-10-city-of-london-street.csv"        # 🔧 point data (csv with lon/lat)
+path_attribute <- "../data/census.csv"        # 🔧 census / attribute table
 
 # Data larger than 50MB is NOT pushed to GitHub (.gitignore) - source URLs:
 # 🔧 points:    https://...
@@ -486,8 +492,8 @@ boundary <- st_read(path_boundary) %>%
   st_transform(., my_crs) %>%
   clean_names()
 
-outline <- st_read(path_outline) %>%
-  st_transform(., my_crs)
+# outline <- st_read(path_outline) %>%
+#   st_transform(., my_crs)
 
 st_crs(boundary)
 st_crs(boundary)$units     # must be "m" (not feet / degrees) for distances and areas
