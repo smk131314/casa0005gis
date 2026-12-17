@@ -190,15 +190,10 @@ questions and your analysis plan**. With this you can write out your
 
   - **2021 Census data**
 
-  - – Household deprivation
-    – Hours worked
-    – Disability
-    – General health
+  - – Household deprivation – Hours worked – Disability – General health
     – Number of usual residents in households and communal
-    establishments
-    – Highest level of qualification
-    – Unemployment history
-    – Tenure
+    establishments – Highest level of qualification – Unemployment
+    history – Tenure
 
 - **Gambling commission licensed premises**:
 
@@ -334,6 +329,8 @@ REMOVE: TODO
 
 - What are the **limitations** and **assumptions** (of either the data
   or the analysis)
+
+- plan to process & analyse + **Why that is relevant**
 
 ### Data evaluation
 
@@ -714,6 +711,8 @@ EXPLAIN (state) what your output shows as you go - interpretation can be
 written in conjunction with the analysis, so a separate section isn't
 always needed. e.g. *Ripley's K shows X, which means X, and so now I
 will progress with DBSCAN because ...*
+
+Explain why you select this method first!!
 
 ## 3A. Point pattern analysis
 
