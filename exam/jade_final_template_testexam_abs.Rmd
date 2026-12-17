@@ -500,8 +500,8 @@ library(spgwr)
 ```{r settings}
 my_crs <- 27700            # UK = 27700
 
-path_boundary  <- "../data/asb/2021_MSOA_Boundary_7005660008009148313/BGC_2021_Middle-layer_Super_Output_Area_(Boundary).shp"      # study area polygons
-path_outline <- "../data/asb/gla/London_GLA_Boundary.shp" # London Outline
+path_msoa  <- "../data/asb/2021_MSOA_Boundary_7005660008009148313/BGC_2021_Middle-layer_Super_Output_Area_(Boundary).shp"      # study area polygons
+path_london_boundary <- "../data/asb/gla/London_GLA_Boundary.shp" # London Outline
 path_points_dir    <- "../data/asb/london_asb"        # ASB point data
 path_census_deprivation <- "../data/asb/census/census2021-ts011/census2021-ts011-msoa.csv"        # Census TS011 – Household deprivation
 path_census_residents <- "../data/asb/census/census2021-ts001/census2021-ts001-msoa.csv"        # Census TS001 – Number of usual residents
@@ -550,19 +550,19 @@ Load MSOA, london boundary
 
 ```{r load-boundary}
 # polygons of the study area, reproject to CRS : 27700
-boundary <- st_read(path_boundary) %>%
+msoa <- st_read(path_msoa) %>%
   st_transform(., my_crs) %>%
   clean_names()
 
-outline <- st_read(path_outline) %>%
+london_boundary <- st_read(path_london_boundary) %>%
   st_transform(., my_crs)
 
-st_crs(boundary)
-st_crs(boundary)$units     # must be "m" (not feet / degrees) for distances and areas
-# qtm(boundary)
+st_crs(msoa)
+st_crs(msoa)$units     # must be "m" (not feet / degrees) for distances and areas
+# qtm(msoa)
 
-st_crs(outline)$units
-# qtm(outline) check quick map
+st_crs(london_boundary)$units
+# qtm(london_boundary) check quick map
 ```
 
 ### ASB Points
@@ -691,7 +691,7 @@ REMOVE: TODO
 - [ ] ...
 :::
 
-### Study area subset (week 6)
+### Study area subset
 
 ```{=html}
 <!-- REMOVE: week 6 Key advice - 무엇을 하고 싶은지 먼저 정하기
@@ -703,41 +703,45 @@ REMOVE: TODO
      - 두 데이터 속성 합치기 = spatial **joining** st_join() (count 에는 쓰지 말기!) -->
 ```
 
-🔧 EXPLAIN: The boundary data covers a larger area than my study area,
-so I keep only the polygons in [study area]. I use **select by
-attribute** because the area codes identify [study area] directly (e.g.
-London borough codes start with `E09`), which is exact and avoids edge
-effects of a spatial operation.
+The 2021 MSOA boundaries cover the whole of England and Wales, so I will
+clip my study area(London). Selecting by attribute is not possible here:
+MSOA codes (E02...) identify the MSOA but not the city it belongs to. A
+select by location is therefore used. Using \`op = st_within\` on the
+polygons would drop MSOAs along the edge where the ONS and GLA
+boundaries do not align exactly, while the default \`st_intersects\`
+would also keep neighbouring MSOAs outside London that only touch the
+boundary. Each MSOA is therefore kept if its centroid falls within the
+Greater London outline, following the method suggested in the brief.
 
 ```{r subset-polygons}
-# 1) select by attribute (preferred if a code / name column identifies the study area)
-#    ⚠️ only works if the code tells you the area: e.g. borough codes E09 = London boroughs,
-#       but MSOA codes (E02...) don't say which city -> use 2) select by location
-boundary <- boundary %>%
-  dplyr::filter(str_detect(area_code, "^E09"))           # 🔧 column + code prefix
-  # dplyr::filter(name == "Harrow")                      # 🔧 or a single area
+# CRS check: British National Grid, units in metres
+st_crs(msoa)$epsg
+st_crs(msoa)$units
 
-# 2) OR select by location: polygons completely within the outline
-# boundary <- boundary[outline, , op = st_within]
-#    (default op = st_intersects would also keep neighbouring polygons that only touch the edge)
-#    if edge polygons are dropped because boundaries don't match exactly, use the centroid instead:
-# boundary <- boundary %>% filter(lengths(st_within(st_centroid(.), outline)) > 0)
+# Select by location using MSOA centroids
+centroid_msoa <- msoa %>%
+  st_centroid()
 
-qtm(boundary)
-nrow(boundary)
+msoa_london <- msoa %>%
+  filter(lengths(st_within(centroid_msoa, london_boundary)) > 0)
+
+nrow(msoa)          # England and Wales
+nrow(msoa_london)   # London (about 1,000)
+
+qtm(msoa_london)
 ```
 
-Now keep only the points that fall inside the study area. This is
-spatial subsetting (select by location), which keeps or drops whole
-points and doesn't change their geometry.
+Next, only the ASB points inside the study area are kept. This is
+spatial subsetting (select by location): whole points are kept or
+dropped, and their geometry is not changed.
 
 ```{r subset-points}
 # default operator = st_intersects (points on the boundary line are kept)
-points_sub <- points[boundary, ]
-# points_sub <- points[boundary, , op = st_within]       # only points completely inside
+asb_london <- asb[london_boundary, ]
 
-nrow(points)
-nrow(points_sub)
+nrow(asb)                       # ASB points with coordinates
+nrow(asb_london)                # ASB points within London
+nrow(asb) - nrow(asb_london)    # points outside the London outline
 
 # (optional) indices of points per polygon - same as select by location in QGIS
 # intersect_indices <- st_intersects(boundary, points_sub)
@@ -745,17 +749,17 @@ nrow(points_sub)
 # (optional) spatial clipping - for lines / polygons that cross the boundary
 # roads_clip <- st_intersection(roads, outline)
 ```
-
-🔧 EXPLAIN: X features now from Y in the original dataset (missing
-coordinates / duplicates / outside study area). Possible bias: ...
+Of 229332 ASB records reported by the Metropolitan Police and City of London Police between November 2025 and October 2026, 229260 records without coordinates were removed and 72 records fell outside the Greater London outline, leaving 229260 records. Duplicate coordinates were retained, as they represent separate incidents snapped to the same anonymous map point. Possible bias: incidents snapped to map points near MSOA boundaries may be counted in a neighbouring MSOA, and ASB recorded by British Transport Police on the transport network is not included.
 
 ```{r points-check-map}
 tmap_mode("plot")
-tm_shape(boundary) +
+tm_shape(msoa_london) +
   tm_polygons(fill_alpha = 0.5) +
-tm_shape(points_sub) +
+tm_shape(asb_london) +
   tm_dots(fill = "blue", size = 0.05)
 ```
+
+TODO: continue
 
 ### Count points per polygon, join census, normalised
 
