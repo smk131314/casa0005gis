@@ -416,7 +416,7 @@ REMOVE: TODO
   footfall or the night-time economy, are left in the errors). The
   chosen model is compared with OLS using the coefficients and AIC.
 
-### Assumptions and limitations 
+### Assumptions and limitations
 
 - Household deprivation in 2021 is assumed to represent the
   socio-economic conditions of each MSOA in 2025–26, i.e. relative
@@ -498,14 +498,15 @@ library(spgwr)
 ```
 
 ```{r settings}
-# 🔧 ---- SETTINGS: change only this chunk first ----
-my_crs <- 27700            # 🔧 local projected CRS (UK = 27700, NYC = 6538 (m), SF = 7131 ...) - check units are metres!
+my_crs <- 27700            # UK = 27700
 
-path_boundary  <- "../data/prac7_data/statistical-gis-boundaries-london/ESRI/London_Ward.shp"      # 🔧 study area polygons (e.g. MSOA / wards / tracts)
-# path_outline   <- "../data/asb/outline.shp"       # 🔧 outer boundary (e.g. London) - delete if not needed
-path_points    <- "../data/asb/2026-10 (1)/2026-10/2026-10-city-of-london-street.csv"        # 🔧 point data (csv with lon/lat)
-path_attribute <- "../data/census.csv"        # 🔧 census / attribute table
+path_boundary  <- "../data/asb/2021_MSOA_Boundary_7005660008009148313/BGC_2021_Middle-layer_Super_Output_Area_(Boundary).shp"      # study area polygons
+path_outline <- "../data/asb/gla/London_GLA_Boundary.shp" # London Outline
+path_points_dir    <- "../data/asb/london_asb"        # ASB point data
+path_census_deprivation <- "../data/asb/census/census2021-ts011/census2021-ts011-msoa.csv"        # Census TS011 – Household deprivation
+path_census_residents <- "../data/asb/census/census2021-ts001/census2021-ts001-msoa.csv"        # Census TS001 – Number of usual residents
 
+# TODO: remove:
 # Data larger than 50MB is NOT pushed to GitHub (.gitignore) - source URLs:
 # 🔧 points:    https://...
 # 🔧 boundary:  https://...
@@ -545,45 +546,93 @@ REMOVE: TODO
 
 ### Boundaries
 
+Load MSOA, london boundary
+
 ```{r load-boundary}
-# polygons of the study area, re-projected to the local CRS
+# polygons of the study area, reproject to CRS : 27700
 boundary <- st_read(path_boundary) %>%
   st_transform(., my_crs) %>%
   clean_names()
 
-# outline <- st_read(path_outline) %>%
-#   st_transform(., my_crs)
+outline <- st_read(path_outline) %>%
+  st_transform(., my_crs)
 
 st_crs(boundary)
 st_crs(boundary)$units     # must be "m" (not feet / degrees) for distances and areas
-qtm(boundary)
+# qtm(boundary)
+
+st_crs(outline)$units
+# qtm(outline) check quick map
 ```
 
-### Points
+### ASB Points
 
-```{r load-points, message=FALSE}
-points_raw <- read_csv(path_points,
-                       na = c("", "NA", "n/a"),            # 🔧  NA 데이터.. c("",..) 목록에 있는것들 R이 recognize 할수 있는 "not                              available " 데이터로 변경해줌!
-                       # skip = 2, # (Optional) skip = n to skip the first n lines (csv col names heading 그대로 읽히는 경우)
-                       locale = locale(encoding = "latin1")) %>%   #  🔧 specify Latin1 as encoding as there is a pound sign                                         (£) in one of the column headers
+Load ASB points, filter ABS records, between November 2025 and October
+2026.
+
+```{r}
+# Load all points files
+files <- list.files(path_points_dir,
+                    pattern = "-street\\.csv$",
+                    recursive = TRUE,
+                    full.names = TRUE)
+
+length(files)   # 24 (12 month *(city of london + metropolitab-street))
+
+asb_raw <- files %>%
+  map_dfr(~ read_csv(.x, col_types = cols(.default = col_character()))) %>%
   clean_names()
 
 
+# Check if loaded correctly
+count(asb_raw, month)         # check if there are 12 months
+count(asb_raw, reported_by)   # Met / City of London 
+nrow(asb_raw)                 # 전체 ASB 건수 (보고서에 쓸 숫자)
+
 # check all columns have been read in with the correct class
-Datatypelist <- points_raw %>%
+Datatypelist <- asb_raw %>%
   summarise_all(class) %>%
   pivot_longer(everything(),
                names_to = "All_variables",
                values_to = "Variable_class")
 
 Datatypelist
-summary(points_raw)
 ```
 
-🔧 EXPLAIN: which columns are relevant, how many rows, any NAs in
-coordinates, any columns read as character that should be numeric. (what
-i am doing here - checking the variable type to make sure there are no
-character columns that should be numeric due to NAs)
+Check if there is NA value
+
+```{r load-points, message=FALSE}
+# Check if there is NA values
+asb_raw %>%
+  summarise(across(everything(), ~ sum(is.na(.)))) %>%
+  pivot_longer(everything(), names_to = "column", values_to = "n_na")
+
+```
+
+I found few NA value from longitude, latitude rows. Missing coordinates throw
+an error in `st_as_sf()`, so I filter them out.
+
+Then I will filter ABS records, between November 2025 and October 2026.
+
+```{r points-sf}
+asb <- asb_raw %>%
+  filter(month >= "2025-11", month <= "2026-10") %>% # filter between November 2025 and October 2026.
+  filter(crime_type == "Anti-social behaviour") %>%         # Filter only 'Anti-social behaviour' type
+  mutate(across(c(longitude, latitude), as.numeric)) %>%  # set coordinate columns to numeric
+  filter(!is.na(longitude), !is.na(latitude)) %>% # remove rows with missing coordinates (st_as_sf fails on NA)
+  st_as_sf(., coords = c("longitude", "latitude"), # Convert to sf object
+           crs = 4326) %>%   # WGS84 (EPSG 4326)
+  st_transform(., my_crs)
+
+
+summary(asb)
+
+
+nrow(asb_raw)
+nrow(asb)
+```
+
+A total of 229332 ASB records were reported by the Metropolitan Police and City of London Police between November 2025 and October 2026.
 
 ### Attribute (census) data
 
@@ -623,33 +672,6 @@ REMOVE: TODO
   specific area of interest to improve performance.
 - [ ] ...
 :::
-
-### Points → sf
-
-🔧 Check the coordinates: copy a few lon/lat values into
-<https://www.latlong.net/> → are they in the right place? → WGS84 (EPSG
-4326). Missing coordinates throw an error in `st_as_sf()`, so I filter
-them out first.
-
-```{r points-sf}
-points <- points_raw %>%
-  # 🔧 filter to the year / category of interest
-  # filter(str_detect(date, "2020")) %>%
-  # filter(type == "...") %>%
-  # remove rows with missing coordinates (st_as_sf fails on NA)
-  filter(!is.na(longitude) & !is.na(latitude)) %>%        # 🔧 column names
-  # 🔧 (optional) also drop obviously wrong coordinates, e.g. 0,0 or wrong hemisphere
-  # filter(longitude < 0 & latitude > 0) %>%               # e.g. New York (west / north)
-  # longitude = x, latitude = y
-  st_as_sf(., coords = c("longitude", "latitude"),
-           crs = 4326) %>%
-  st_transform(., my_crs) %>%
-  # remove exact duplicates (same attributes AND geometry)
-  distinct()
-
-nrow(points_raw)
-nrow(points)
-```
 
 ### Study area subset (week 6)
 
