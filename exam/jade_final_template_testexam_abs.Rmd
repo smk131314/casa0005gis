@@ -347,7 +347,7 @@ tend to have higher ASB report rates.
 **Null hypothesis**: The population linear association between household
 deprivation and ASB report rates is zero (slope = 0).
 
-(I used Claude code to fix the sentence clarity based on the my draft.)
+(I used Claude to fix the sentence clarity based on the my draft.)
 
 ## 1.3 Plan
 
@@ -367,48 +367,103 @@ REMOVE: TODO
 - [ ] State **assumptions** and describe **limitations**.
 :::
 
-- 
-
-- What are the **limitations** and **assumptions** (of either the data
-  or the analysis)
-
-- plan to process & analyse + **Why that is relevant**
-
 ### Wrangling plan
 
-1.  Read data, fix NAs (`na =`), clean column names, check column
-    classes
-2.  Re-project everything to a local projected CRS (🔧 EPSG: ...) so
-    distances / areas are in metres
-3.  Remove points with missing coordinates and duplicates; filter to
-    [year / type]
-4.  Subset points and polygons to the study area
-5.  Count points per polygon with `st_intersects()` (not `st_join()`),
-    then normalise as a rate (per 1,000 population) or density
-6.  Join census variables by area code; keep only relevant columns
+1.  Read all datasets, set missing-value codes (`na =`), clean column
+    names and check column classes.
+2.  ASB dataset:
+    1.  filter ABS records, between November 2025 and October 2026.
+    2.  Remove ASB records with missing coordinates. **Duplicate
+        coordinates are kept:** they are separate incidents snapped to
+        the same anonymous map point, so removing them would delete
+        genuine reports.
+    3.  Convert the ASB points to sf objects and re-project every layer
+        to **EPSG:27700**, so that areas are in metres and all layers
+        share one CRS.
+3.  Subset the MSOA boundaries to London (about 1,000 MSOAs) and clip
+    any ASB points that fall outside the London boundary.
+4.  Count ASB points per MSOA with `st_intersects()`. Spatial joining by
+    coordinates is used instead of the police.uk LSOA column because the
+    LSOA boundary version is not stated, which avoids 2011/2021 code
+    mismatches.
+5.  Join the Census tables by MSOA code, calculate:
+    1.  **ASB rate** = ASB count ÷ usual residents × 1,000
 
-### Analysis plan (justified)
+    2.  **% deprived households** = households deprived in at least one
+        dimension ÷ all households × 100
 
-- 🔧 **Method 1:** ... because ...
-- 🔧 **Method 2:** ... because ...
+        Keep only the columns needed.
+6.  Check the distribution of the ASB rate and apply a log
+    transformation if it is strongly right-skewed.
 
-### Assumptions and limitations
+### Analysis plan
 
-- 🔧 Data: ...
-- 🔧 Method: ... (e.g. choice of weight matrix, MAUP, eps/MinPts choice)
-- TODO: You may also wish to identify any **constraints** around the
-  data you have been instructed to analyse or obvious omissions from the
-  set task that could limit what will be produced in this short project.
-  These could relate to **spatial or temporal limitations** in the
-  dataset, what you decide is reasonable to analyse or anything else
-  that is relevant.
-- Temporal limitations between ASB dataset which covers 2023 - 2026,
-  while Census dataset & spatial dataset cover 2021.
-- As this report should be covered in 6hrs, I cannot fully cover all
-  factors, thus I made assumption from given census dataset....\~\~\~\~
-  - 'Household deprivation' and 'Tenure'
-  - **TODO**: \~\~\~\~
-- Census datasets is affected by COVID-19 pandamic. ....
+- **Exploratory analysis:** Map the ASB rate and plot it against %
+  deprived households to check the shape of the relationship and the
+  need for a transformation.
+- **OLS regression:** A bivariate OLS model estimates the association
+  between % deprived households and the ASB rate and tests the null
+  hypothesis (slope = 0). Linearity, normality of residuals and
+  homoscedasticity are checked.
+- **Residual spatial autocorrelation:** Global Moran's I is applied to
+  the OLS residuals using a row-standardised Queen contiguity matrix.
+  Significant autocorrelation would violate the independence assumption,
+  biasing the standard errors and therefore the hypothesis test.
+- **Spatial regression:** If residual autocorrelation is present,
+  Lagrange Multiplier tests are used to choose between a spatial lag
+  model (ASB in one MSOA is related to ASB in neighbouring MSOAs) and a
+  spatial error model (unmeasured spatially clustered factors, such as
+  footfall or the night-time economy, are left in the errors). The
+  chosen model is compared with OLS using the coefficients and AIC.
+
+### Assumptions and limitations 
+
+- Household deprivation in 2021 is assumed to represent the
+  socio-economic conditions of each MSOA in 2025–26, i.e. relative
+  deprivation is assumed to be stable over time.
+
+- Usual residents are assumed to be an adequate denominator for exposure
+  to ASB.
+
+- Each snapped ASB point is assumed to fall within the same MSOA as the
+  true incident.
+
+- **Reporting rather than incidence:** ASB records reflect what is
+  reported and recorded. Willingness to report, and recording practices,
+  may themselves vary with deprivation.
+
+- **Location anonymisation:** Snap points near MSOA boundaries may be
+  counted in a neighbouring MSOA.
+
+- **Possible duplication:** [police.uk](http://police.uk) notes that
+  some forces may duplicate certain ASB incidents, and the affected
+  forces are not identified.
+
+- **Residential denominator:** Central MSOAs such as the City of London
+  and the West End have high daytime and night-time populations but few
+  residents, which inflates their rates. Results will be checked with
+  and without these outliers.
+
+- **Temporal mismatch:** The Census was taken in March 2021 during
+  COVID-19 restrictions, whereas the ASB data cover 2025–26.
+
+- **No ASB type or outcome information:** The analysis cannot
+  distinguish types of ASB, such as vehicle-related or e-bike nuisance,
+  or evaluate enforcement outcomes.
+
+- **Single explanatory variable:** The model is exposed to omitted
+  variable bias, and the R² is expected to be modest.
+
+- **Ecological fallacy:** MSOA-level associations do not imply
+  individual-level effects or causation.
+
+- **MAUP:** Results may change with a different areal unit, for example
+  LSOA or ward.
+
+- **Weight matrix:** Moran's I and the spatial models depend on the
+  choice of spatial weights.
+
+(I used Claude to fix the sentence clarity based on the my draft.)
 
 # 2. Data processing
 
@@ -447,7 +502,7 @@ library(spgwr)
 my_crs <- 27700            # 🔧 local projected CRS (UK = 27700, NYC = 6538 (m), SF = 7131 ...) - check units are metres!
 
 path_boundary  <- "../data/prac7_data/statistical-gis-boundaries-london/ESRI/London_Ward.shp"      # 🔧 study area polygons (e.g. MSOA / wards / tracts)
-path_outline   <- "../data/asb/outline.shp"       # 🔧 outer boundary (e.g. London) - delete if not needed
+# path_outline   <- "../data/asb/outline.shp"       # 🔧 outer boundary (e.g. London) - delete if not needed
 path_points    <- "../data/asb/2026-10 (1)/2026-10/2026-10-city-of-london-street.csv"        # 🔧 point data (csv with lon/lat)
 path_attribute <- "../data/census.csv"        # 🔧 census / attribute table
 
@@ -1541,6 +1596,19 @@ why ...
 
 **Possible extensions:** 🔧 other years, other variables, HDBSCAN,
 multiscale GWR ...
+
+- Within the six-hour scope, tenure and gambling premises are not
+  modelled. They are possible extensions (e.g. tenure in a multivariate
+  model, or gambling premises as an opportunity factor).
+
+- Footfall, night-time economy, transport accessibility and police
+  deployment data are not provided, so differences in exposure and
+  enforcement intensity cannot be controlled.
+
+- The ASB powers in the Crime and Policing Act 2026 came into force on
+  26 October 2026, so the data cover only a few days after commencement
+  and the policy's impact cannot be evaluated. This analysis therefore
+  serves as a pre-implementation baseline.
 
 # AI declaration
 
