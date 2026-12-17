@@ -62,9 +62,7 @@ REMOVE: TODO
 
 - [ ] 관련 **Policy** 찾기! (ex. \~\~\~) (최근 관련 policy 찾는데 AI 활용가능! AI 쓴 문단에 꼭 표시!!
 
-- [ ] **Data bias** 꼭 고려!!!
-
-- [ ] ...
+- [ ] **Data bias** 꼭 고려!!! (ex. Selection Bias / Sampling Bias / historical bias /cognitive bias / Reporting Bias / Survivorship Bias / Measurement Bias ...)
 
 - [ ] Download the datasets
 
@@ -192,7 +190,7 @@ REMOVE: TODO
 ### Data evaluation
 
 | Dataset | Source / year | Format & CRS | Unit | Notes (NA, bias, accuracy) |
-|---------------|---------------|---------------|---------------|---------------|
+|----|----|----|----|----|
 | 🔧 Points (e.g. incidents) | URL | csv, WGS84 (4326) | point | snapped/approximate locations? under-reporting? |
 | 🔧 Boundaries (e.g. MSOA) | URL | shp, BNG (27700) | polygon | MAUP |
 | 🔧 Census / attributes | URL | csv | polygon code | year mismatch with points? |
@@ -708,7 +706,6 @@ e.g. Before being able to calculate Moran’s I and any similar statistics, we n
 
 weight matrix defines which areas count as neighbours and how much weight they receive.
 
-
 ```{r sa-weights, warning=FALSE}
 coordsW <- study %>%
   st_centroid() %>%
@@ -763,9 +760,7 @@ G_global   # G > expected = high values cluster
 
 🔧 EXPLAIN: Moran's I = X (p = ...) → ...; Geary's C = ...; General G ...
 
-https://andrewmaclachlan.github.io/CASA0005repo/spatial-autocorrelation.html#summary
-https://mgimond.github.io/Spatial/13_autocorrelation.html
-
+<https://andrewmaclachlan.github.io/CASA0005repo/spatial-autocorrelation.html#summary> <https://mgimond.github.io/Spatial/13_autocorrelation.html>
 
 ### Local Moran's I and Getis-Ord Gi\*
 
@@ -831,23 +826,16 @@ tm_shape(study) +
 
 🔧 EXPLAIN: hot spots in ..., cold spots in ...; Local Moran shows similarity (high-high OR low-low), Gi\* separates hot vs cold.
 
-https://mgimond.github.io/Spatial/13_autocorrelation.html
+<https://mgimond.github.io/Spatial/13_autocorrelation.html>
 
-Limitations: 
-  - calculating the neighbour is computationally intensive. Creates n^2 matrix. 
-  - Weight matrix is crucial for running 'spatially-lagged regression' or GWR
-  - Global measures can mask local trends (although local versions deal with this to an extent)
-  - Indices of spatial association can be a good summary of the system, but it's never possible to capture all complex spatial interactions in a single figure
-  - Cannot compare if they have different zones
-  - Finding where the clusters are **cannot** explain why are they there or can we explain what is happening.
-  
-
+Limitations: - calculating the neighbour is computationally intensive. Creates n\^2 matrix. - Weight matrix is crucial for running 'spatially-lagged regression' or GWR - Global measures can mask local trends (although local versions deal with this to an extent) - Indices of spatial association can be a good summary of the system, but it's never possible to capture all complex spatial interactions in a single figure - Cannot compare if they have different zones - Finding where the clusters are **cannot** explain why are they there or can we explain what is happening.
 
 ## 3C. Explaining the pattern: regression
 
 <!-- REMOVE: 변수는 이론/문헌 근거로 고르기 (그냥 다 넣지 말기!). 3-5개 정도. -->
 
 ### Descriptive analysis
+
 ```{r}
 # Descriptive analysis check!
 # TODO: histogram 그리기!!
@@ -862,7 +850,6 @@ normal distribution 이고 skew 없으면 변수 선택!
 - `x1` – ... (expected +/−)
 
 - `x2` – ...
-
 
 ```{r reg-formula}
 # 🔧 one place to change the model
@@ -991,7 +978,6 @@ study %>%
 ```
 
 EXPLAIN
-
 
 ### GWR (optional: if relationships may vary across space - non-stationarity)
 
