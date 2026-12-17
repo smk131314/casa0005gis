@@ -148,7 +148,7 @@ questions and your analysis plan**. With this you can write out your
 
   - Geographic Coverage: England, Wales, Northern Ireland
 
-  - Columns (<https://data.police.uk/about/#columns>): Reported by,
+  - **Columns** (<https://data.police.uk/about/#columns>): Reported by,
     Falls within, Longitude and Latitude, LSOA code and LSOA name, Crime
     type, Last outcome category, Context
 
@@ -172,8 +172,11 @@ questions and your analysis plan**. With this you can write out your
     - **Missing outcome data.** Neither the British Transport Police nor
       the Police Service of Northern Ireland provide outcome data.
 
-  - Bias?: 'Reporting Bias' is expected. / '사건'이 아니라 '신고'된
-    것이라는 점
+  - Bias?: It was ‘reported’ rather than an ‘incident’ (Reporting Bias)
+
+    - Do recorded incidents represent all ASB, or only what is reported?
+
+    - Could the recording process vary geographically?
 
 - **London boundary data**
   (<https://data.london.gov.uk/dataset/statistical-gis-boundary-files-london/>):
