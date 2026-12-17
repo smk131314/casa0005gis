@@ -759,8 +759,6 @@ tm_shape(asb_london) +
   tm_dots(fill = "blue", size = 0.05)
 ```
 
-TODO: continue from HERE
-
 ### Count points per polygon, join census, normalised
 
 `st_join()` followed by `group_by()`/`summarise(n())` counts polygons with no points as 1, because it is a left join. ASB points are therefore counted with `lengths(st_intersects())`, which returns 0 for empty polygons.
@@ -787,13 +785,14 @@ sum(duplicated(attr_data$geography_code))
 
 ```
 
+Rates are expressed per 1,000 residents, following the convention used in official crime statistics, to make values easier to interpret; this scaling does not affect the regression slope or spatial autocorrelation results.
+
 ```{r}
 study <- msoa_london %>%
   mutate(asb_count = lengths(st_intersects(., asb_london))) %>%
   left_join(attr_data,
             by = c("code" = "geography_code")) %>%
-  # rate per 1,000 residents (controls for population size)
-  mutate(asb_rate     = asb_count / residence_type_total_measures_value * 1000,
+  mutate(asb_rate     = asb_count / residence_type_total_measures_value * 1000, # rate per 1,000 residents (controls for population size)
          # % of households deprived in at least one dimension
          pct_deprived = (hh_total - hh_not_deprived) / hh_total * 100) %>%
   dplyr::select(code, name,
@@ -802,13 +801,22 @@ study <- msoa_london %>%
 # Join checks
 nrow(study) == nrow(msoa_london)       # no duplicated MSOAs after the join
 sum(study$asb_count) == nrow(asb_london)  # every point counted once
+# overlappingPoints <- sum(study$asb_count) - nrow(asb_london)
+# overlappingPoints
+
 sum(study$asb_count == 0)              # MSOAs with no ASB
-summary(study)                         # any NA after the join?
+summary(study)                         # any NA after the join? / any columns skewed??
+
 ```
 
+Here `sum(study$asb_count) == nrow(asb_london)` returns FALSE, 22 Points may overlap between MSOA polygons.
 
-<!-- If sum(asb_count) != nrow(asb_london), some points fall in gaps or overlaps between MSOA polygons: report the difference. -->
+`summary(study)` says `asb_rate` column has Mean:26.077, Median:21.649 which indicates it is highly right-skewed.
+This might because of :
+  denominator(residence_type_total_measures_value), areas such as having more commuters or visitors or night time visitor over rated
+  these areas may record more ASB because of greater reporting by businesses and more intensive police presence.
 
+A workday population (e.g. Census 2021 workplace population) or footfall data would be a better measure of exposure in central London, but these were not provided.
 
 ```{r maps-rate-deprivation}
 tmap_mode("plot")
@@ -832,53 +840,63 @@ tmap_arrange(map_rate, map_dep, ncol = 2)
 ```
 
 <!-- EXPLAIN (draft) -->
-The highest ASB rates are concentrated in [central / specific areas], while [describe deprivation pattern]. The two patterns [overlap / differ] in [areas], which gives a first visual indication of the relationship tested in the regression.
+ASB rates are highest in central London, whereas household deprivation is highest in north, east and west London. The two patterns overlap north and north-east of the centre but differ in the central core, where high ASB rates likely reflect small resident populations and town-centre activity rather than deprivation. This suggests deprivation may only partly explain ASB rates, so the regression is tested with and without central outliers.
 
 
-
-
-```{r count-join}
-study <- boundary %>%
-  mutate(n = lengths(st_intersects(., points_sub))) %>%
-  mutate(area = st_area(.)) %>%
-  mutate(density = as.numeric(n / area) * 1000000) %>%      # points per km²
-  left_join(attr_data,
-            by = c("area_code" = "geography_code")) %>%    # 🔧 join keys
-  # 🔧 rate per 1,000 residents (better than raw counts - controls for population)
-  mutate(rate = n / pop_total * 1000) %>%                    # 🔧 population column
-  # 🔧 census variables as percentages
-  # mutate(pct_x = x_count / x_total * 100) %>%
-  dplyr::select(area_code, n, density, rate)                 # 🔧 + independent variables
-
-# check the join worked: any NA after join?
-summary(study)
-```
 
 ### Summary statistics
 
 ```{r summary-stats}
 stats <- study %>%
   st_drop_geometry() %>%
-  dplyr::select(n, rate) %>%                 # 🔧 relevant variables only
+  dplyr::select(asb_count, asb_rate, pct_deprived) %>%
   summarise(across(everything(), list(
-    min = min,
-    max = max,
-    mean = mean,
+    min    = min,
+    max    = max,
+    mean   = mean,
     median = median,
-    sd = sd
-  )))
+    sd     = sd
+  ))) %>%
+  pivot_longer(everything(),
+               names_to = c("variable", "statistic"),
+               names_pattern = "(.*)_(min|max|mean|median|sd)$") %>%
+  pivot_wider(names_from = statistic, values_from = value)
 
 stats
 ```
 
 ```{r hist-rate}
-ggplot(study, aes(x = rate)) +
-  geom_histogram(aes(y = ..density..), bins = 30) +
-  geom_density(colour = "red", size = 1, adjust = 1) +
-  labs(title = "Distribution of [X] rate per 1,000 residents",   # 🔧
-       x = "Rate per 1,000", y = "Density") +
+ggplot(study, aes(x = asb_rate)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30) +
+  geom_density(colour = "red", linewidth = 1, adjust = 1) +
+  labs(title = "Distribution of ASB reports per 1,000 residents, London MSOAs",
+       x = "ASB reports per 1,000 residents", y = "Density") +
+  theme_minimal()
+
+# MSOAs with the highest rates
+study %>%
+  st_drop_geometry() %>%
+  arrange(desc(asb_rate)) %>%
+  head(10)
+```
+
+```{r transform-rate}
+# Compare transformations (Tukey's ladder)
+car::symbox(~ asb_rate, data = st_drop_geometry(study),
+            na.rm = TRUE, powers = seq(-2, 2, by = 0.5))
+
+# If any MSOA has asb_count == 0, use log(asb_rate + 1) instead
+study <- study %>%
+  mutate(log_asb_rate = log(asb_rate))
+
+ggplot(study, aes(x = log_asb_rate)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30) +
+  geom_density(colour = "red", linewidth = 1) +
+  labs(title = "Distribution of log ASB rate",
+       x = "log(ASB reports per 1,000 residents)", y = "Density") +
   theme_minimal()
 ```
+
 
 🔧 EXPLAIN: skewed? outliers? what this means for the analysis.
 
