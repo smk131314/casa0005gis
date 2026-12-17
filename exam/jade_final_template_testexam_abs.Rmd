@@ -609,8 +609,8 @@ asb_raw %>%
 
 ```
 
-I found few NA value from longitude, latitude rows. Missing coordinates throw
-an error in `st_as_sf()`, so I filter them out.
+I found few NA value from longitude, latitude rows. Missing coordinates
+throw an error in `st_as_sf()`, so I filter them out.
 
 Then I will filter ABS records, between November 2025 and October 2026.
 
@@ -632,25 +632,43 @@ nrow(asb_raw)
 nrow(asb)
 ```
 
-A total of 229332 ASB records were reported by the Metropolitan Police and City of London Police between November 2025 and October 2026.
+A total of 229332 ASB records were reported by the Metropolitan Police
+and City of London Police between November 2025 and October 2026.
 
 ### Attribute (census) data
 
+Load census datasets
+
 ```{r load-attribute, message=FALSE}
-attr_data <- read_csv(path_attribute,
+census_residents <- read_csv(path_census_residents,
+                      na = c("", "NA", "n/a"),
+                      locale = locale(encoding = "latin1")) %>%
+  clean_names()
+
+census_deprivation <- read_csv(path_census_deprivation,
                       na = c("", "NA", "n/a"),
                       locale = locale(encoding = "latin1")) %>%
   clean_names()
 
 # Check the class of columns (character, numeric, etc). Are your coordinates numeric?
 #check all of the columns have been read in correctly
-Datatypelist_attr <- attr_data %>%
+Datatypelist_residents <- census_residents %>%
   summarise_all(class) %>%
   pivot_longer(everything(),
                names_to = "All_variables",
                values_to = "Variable_class")
 
-Datatypelist_attr
+Datatypelist_residents
+
+Datatypelist_deprivation <- census_deprivation %>%
+  summarise_all(class) %>%
+  pivot_longer(everything(),
+               names_to = "All_variables",
+               values_to = "Variable_class")
+
+Datatypelist_deprivation
+
+
 ```
 
 ## 2.2 Data wrangling
