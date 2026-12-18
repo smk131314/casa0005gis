@@ -749,7 +749,15 @@ nrow(asb) - nrow(asb_london)    # points outside the London outline
 # (optional) spatial clipping - for lines / polygons that cross the boundary
 # roads_clip <- st_intersection(roads, outline)
 ```
-Of 229332 ASB records reported by the Metropolitan Police and City of London Police between November 2025 and October 2026, 229260 records without coordinates were removed and 72 records fell outside the Greater London outline, leaving 229260 records. Duplicate coordinates were retained, as they represent separate incidents snapped to the same anonymous map point. Possible bias: incidents snapped to map points near MSOA boundaries may be counted in a neighbouring MSOA, and ASB recorded by British Transport Police on the transport network is not included.
+
+Of 229332 ASB records reported by the Metropolitan Police and City of
+London Police between November 2025 and October 2026, 229260 records
+without coordinates were removed and 72 records fell outside the Greater
+London outline, leaving 229260 records. Duplicate coordinates were
+retained, as they represent separate incidents snapped to the same
+anonymous map point. Possible bias: incidents snapped to map points near
+MSOA boundaries may be counted in a neighbouring MSOA, and ASB recorded
+by British Transport Police on the transport network is not included.
 
 ```{r points-check-map}
 tmap_mode("plot")
@@ -761,9 +769,14 @@ tm_shape(asb_london) +
 
 ### Count points per polygon, join census, normalised
 
-`st_join()` followed by `group_by()`/`summarise(n())` counts polygons with no points as 1, because it is a left join. ASB points are therefore counted with `lengths(st_intersects())`, which returns 0 for empty polygons.
+`st_join()` followed by `group_by()`/`summarise(n())` counts polygons
+with no points as 1, because it is a left join. ASB points are therefore
+counted with `lengths(st_intersects())`, which returns 0 for empty
+polygons.
 
-The two Census tables are first joined to each other by MSOA code. Only the columns needed for the analysis are kept, and the row counts are checked so that the join does not duplicate records.
+The two Census tables are first joined to each other by MSOA code. Only
+the columns needed for the analysis are kept, and the row counts are
+checked so that the join does not duplicate records.
 
 ```{r}
 # Check the exact column names first
@@ -785,7 +798,10 @@ sum(duplicated(attr_data$geography_code))
 
 ```
 
-Rates are expressed per 1,000 residents, following the convention used in official crime statistics, to make values easier to interpret; this scaling does not affect the regression slope or spatial autocorrelation results.
+Rates are expressed per 1,000 residents, following the convention used
+in official crime statistics, to make values easier to interpret; this
+scaling does not affect the regression slope or spatial autocorrelation
+results.
 
 ```{r}
 study <- msoa_london %>%
@@ -809,14 +825,19 @@ summary(study)                         # any NA after the join? / any columns sk
 
 ```
 
-Here `sum(study$asb_count) == nrow(asb_london)` returns FALSE, 22 Points may overlap between MSOA polygons.
+Here `sum(study$asb_count) == nrow(asb_london)` returns FALSE, 22 Points
+may overlap between MSOA polygons.
 
-`summary(study)` says `asb_rate` column has Mean:26.077, Median:21.649 which indicates it is highly right-skewed.
-This might because of :
-  denominator(residence_type_total_measures_value), areas such as having more commuters or visitors or night time visitor over rated
-  these areas may record more ASB because of greater reporting by businesses and more intensive police presence.
+`summary(study)` says `asb_rate` column has Mean:26.077, Median:21.649
+which indicates it is highly right-skewed. This might because of :
+denominator(residence_type_total_measures_value), areas such as having
+more commuters or visitors or night time visitor over rated these areas
+may record more ASB because of greater reporting by businesses and more
+intensive police presence.
 
-A workday population (e.g. Census 2021 workplace population) or footfall data would be a better measure of exposure in central London, but these were not provided.
+A workday population (e.g. Census 2021 workplace population) or footfall
+data would be a better measure of exposure in central London, but these
+were not provided.
 
 ```{r maps-rate-deprivation}
 tmap_mode("plot")
@@ -840,9 +861,14 @@ tmap_arrange(map_rate, map_dep, ncol = 2)
 ```
 
 <!-- EXPLAIN (draft) -->
-ASB rates are highest in central London, whereas household deprivation is highest in north, east and west London. The two patterns overlap north and north-east of the centre but differ in the central core, where high ASB rates likely reflect small resident populations and town-centre activity rather than deprivation. This suggests deprivation may only partly explain ASB rates, so the regression is tested with and without central outliers.
 
-
+ASB rates are highest in central London, whereas household deprivation
+is highest in north, east and west London. The two patterns overlap
+north and north-east of the centre but differ in the central core, where
+high ASB rates likely reflect small resident populations and town-centre
+activity rather than deprivation. This suggests deprivation may only
+partly explain ASB rates, so the regression is tested with and without
+central outliers.
 
 ### Summary statistics
 
@@ -897,7 +923,6 @@ ggplot(study, aes(x = log_asb_rate)) +
   theme_minimal()
 ```
 
-
 🔧 EXPLAIN: skewed? outliers? what this means for the analysis.
 
 🔧 **How this refines my question:** e.g. "Rates are highly skewed with
@@ -948,212 +973,6 @@ will progress with DBSCAN because ...*
 
 Explain why you select this method first!!
 
-## 3A. Point pattern analysis
-
-<!-- REMOVE: 질문이 "점이 random 인가 / 어디에 뭉쳤나" 일 때. Ripley's K 는 점이 많으면 매우 느림 → 한 구역(borough 등)만 골라서! -->
-
-🔧 WHY: Ripley's K tests whether points deviate from complete spatial
-randomness (CSR) across a range of distances, and DBSCAN then locates
-*where* the clusters are.
-
-By comparing the distribution of observed points with a Complete Spatial
-Randomness(CRS)- poisson model, we can tell if we have an interesting
-point distribution.
-
-We can test for CSR **by comparing the observed and expected counts**
-and using a test such as the `chi-squared` (`quadrat.test()`) or Kernel
-Density Estimation (KDE).
-
-- If our **p-value(**signifant value**) is \> 0.05** then this indicates
-  that we have CSR and there is **no pattern** in our points.
-
-- If it is **\< 0.05**, this indicates that we **do have clustering in
-  our points.**
-
-- e.g. Here our p-value = 0.2594, **implying complete spatial
-  randomness**
-
-```{r ppa-window}
-# 🔧 choose a sub-area if there are many points
-sub_area <- boundary %>%
-  filter(name == "...")            # 🔧 or use the whole boundary
-
-points_ppa <- points_sub[sub_area, ]
-
-# observation window for spatstat (must be projected)
-# ⚠️ error "only projected coordinates can be used for ppp object" -> st_transform() first
-#    check units: e.g. NYC EPSG 2263 is in FEET -> use 6538 (metres) instead
-window <- as.owin(sub_area)
-plot(window)
-
-# sf -> sp -> ppp
-points_ppa_sp <- points_ppa %>%
-  as(., "Spatial")
-
-points_ppa.ppp <- ppp(x = points_ppa_sp@coords[, 1],
-                      y = points_ppa_sp@coords[, 2],
-                      window = window)
-
-points_ppa.ppp %>%
-  plot(., pch = 16, cex = 0.5, main = "Points in [sub-area]")   # 🔧
-```
-
-EXPLAIN
-
-### Kernel density estimation
-
-One way to summarise your point data is to plot the density of your
-points under a window called a ‘Kernel’. The size and shape of the
-Kernel affects the density pattern produced,
-
-```{r ppa-kde}
-# sigma = kernel size in CRS units (metres) - 🔧 try a few and justify
-points_ppa.ppp %>%
-  density(., sigma = 500) %>%
-  plot(main = "KDE (sigma = 500m)")
-```
-
-EXPLAIN
-
-### Quadrat test (optional)
-
-```{r ppa-quadrat}
-teststats <- quadrat.test(points_ppa.ppp, nx = 6, ny = 6)
-teststats
-# p < 0.05 -> reject CSR. Limitation: MAUP, depends on grid size, small expected counts
-```
-
-The most basic test of CSR is a quadrat analysis. but there are issues
-with Quadrat analysis.
-
-constraints: Quadrat size: the results may change depends on the scale
-of the grid. / shape of the grid / MAUP(Modifiable areal unit problem)
-
-### Ripley's K
-
-To avoid scale and zoning problems associated with quadrat analysis, we
-can use Ripley's K.
-
-```{r ppa-ripley}
-K <- points_ppa.ppp %>%
-  Kest(., correction = "border") %>%
-  plot()
-```
-
-Red line is Poisson distribution (complete spatial randomness)
-
-🔧 EXPLAIN: K above the red Kpois line = clustering at that distance (up
-to \~X m); below = dispersion. EXPLAIN...why i am using ripley's K and
-what does it show
-
-issue with Ripley's K?
-
-- Computationally intensive when there are lots of points to consider
-
-- Extent of the study area can affect the calculation... eventually the
-  radius around any point will include all other points in the study
-  area
-
-- Phenomenon being studied cannot just occur anywhere (e.g. a river) -
-  it's not network distance but Euclidean
-
-- We need clustering relative to other points (e.g. hotels, schools,
-  dentists) in our study area?
-
-But what about planning constraint? Park? Streets? Relative or absolute
-clustering?
-
-### DBSCAN (Density-based spatial clustering of applications with noise)
-
-Quadrat and Ripley’s K analysis are useful exploratory techniques for
-telling us if we have spatial clusters present in our point data, but
-they are not able to tell us WHERE in our area of interest the clusters
-are occurring.
-
-- **Epsilon** (eps) = size of neighbourhood within which to search for
-  other points / how to select value?: use the **Ripley's K buldge** -
-  where the line shows the greatest difference to the theoretical value
-  from a few slides ago...around 700 meters / or use kNNdistplot to
-- Minimum number of points to search for (**MinPts**)
-
-🔧 WHY eps / MinPts: eps from Ripley's K (largest bulge ≈ X m) and the
-knee of the kNN distance plot; MinPts = ... because ... EXPLAIN...why i
-am using DBSCAN, what does it show and:
-
-Why did i select the values of eps and minpts
-
-- How many [evictions] do we need for a cluster
-- How far must they be
-
-Ripley's K suggests a higher eps, but doesn't consider the min points. I
-tried a few values and these seemed to give a reasonable result - it is
-a limitation and other methods (HDBSCAN) can overcome it.
-
-- I used the distplot in the code below - EXPLAIN what distplot does and
-  shows.....
-
-  **average distance of each point to k neighbours**, which are then
-  plotted in ascending (low to high) order.
-
-  - The knee is where this value (of distance to neighbours) increases
-    and the value we use.
-
-```{r ppa-knn}
-points_ppa_df <- points_ppa_sp %>%
-  coordinates(.) %>%
-  as.data.frame()
-
-# knee in the plot = suitable eps; k = MinPts
-points_ppa_df %>%
-  dbscan::kNNdistplot(., k = 4)       # 🔧 k
-```
-
-```{r ppa-dbscan}
-db <- points_ppa_df %>%
-  fpc::dbscan(., eps = 700, MinPts = 4)   # 🔧 eps (m), MinPts
-
-db
-
-points_ppa_df <- points_ppa_df %>%
-  mutate(dbcluster = db$cluster)
-
-# back to sf + convex hulls around each cluster
-points_ppa_sf <- st_as_sf(points_ppa_df,
-                          coords = c("coords.x1", "coords.x2"),
-                          crs = my_crs)
-
-chull_polygons <- points_ppa_sf %>%
-  filter(dbcluster > 0) %>%                       # 0 = noise
-  group_by(dbcluster) %>%
-  summarise(geometry = st_combine(geometry)) %>%
-  mutate(geometry = st_convex_hull(geometry)) %>%
-  st_as_sf()
-
-ggplot() +
-  # annotation_map_tile(zoom = 13) +              # basemap (needs internet)
-  geom_sf(data = sub_area, fill = NA) +
-  geom_sf(data = points_ppa_sf %>% filter(dbcluster > 0),
-          aes(colour = factor(dbcluster)), size = 1) +
-  geom_sf(data = chull_polygons, aes(fill = factor(dbcluster)),
-          alpha = 0.4, colour = NA, show.legend = FALSE) +
-  labs(title = "DBSCAN clusters of [X] in [sub-area]",   # 🔧
-       colour = "Cluster") +
-  theme_bw()
-```
-
-🔧 Limitation: a single eps/MinPts for the whole area; does not account
-for underlying population (more people → more points). HDBSCAN allows
-varying density.
-
-e.g. Now, what could be related to this? After a very quick Google it
-appears there locations have a higher percent of the population living
-in poverty:
-<https://www.visualizingeconomics.com/blog/2007/09/22/new-york-city-poverty-map>
-
-Although, this map is from 2007 and poverty itself is not defined. But
-it appears these clusters identified are related to some underlying
-variable that we haven't accounted for here.
-
 ## 3B. Spatial autocorrelation
 
 Just because we have clustering doesn’t mean there will be patterns of
@@ -1200,121 +1019,6 @@ study.lw <- study_nb %>%
 boundaries, people move across them) or kNN (equal no. of neighbours,
 handles islands / very different polygon sizes); row standardisation (W)
 so areas with many neighbours are not over-weighted.
-
-### Global statistics
-
-```{r sa-global}
-# Global Moran’s I
-I_global <- study %>%
-  pull(rate) %>%
-  as.vector() %>%
-  moran.test(., study.lw, zero.policy = TRUE)
-
-# Geary’s C
-C_global <- study %>%
-  pull(rate) %>%
-  as.vector() %>%
-  geary.test(., study.lw, zero.policy = TRUE)
-
-# Getis Ord
-G_global <- study %>%
-  pull(rate) %>%
-  as.vector() %>%
-  globalG.test(., study.lw, zero.policy = TRUE)
-
-I_global   # 1 = clustered, 0 = random, -1 = dispersed
-C_global   # <1 similar values cluster, >1 dissimilar
-G_global   # G > expected = high values cluster
-```
-
-🔧 EXPLAIN: Moran's I = X (p = ...) → ...; Geary's C = ...; General G
-...
-
-<https://andrewmaclachlan.github.io/CASA0005repo/spatial-autocorrelation.html#summary>
-<https://mgimond.github.io/Spatial/13_autocorrelation.html>
-
-### Local Moran's I and Getis-Ord Gi\*
-
-Local Moran's I is:
-
-- The difference between a value and the global mean \* the (weighted)
-  differences between its neighbours and the global mean
-- Standardised by the variance (how much values vary about the mean), so
-  values are comparable
-- Z-score is how many standard deviations a value is away (above or
-  below) from the mean → ±1.65 (90%), ±1.96 (95%), ±2.58 (99%)
-- High positive z = similar values cluster (high-high OR low-low);
-  negative z = spatial outlier (high next to low)
-
-Getis-Ord Gi\* compares the local sum (value + neighbours) with the
-global sum, so it separates **hot spots** (high values) from **cold
-spots** (low values).
-
-```{r sa-local}
-I_local <- study %>%
-  pull(rate) %>%
-  as.vector() %>%
-  localmoran(., study.lw, zero.policy = TRUE) %>%
-  as_tibble()
-
-Gi_local <- study %>%
-  pull(rate) %>%
-  as.vector() %>%
-  localG(., study.lw, zero.policy = TRUE)
-
-# same object -> same row order, so the columns line up correctly
-study <- study %>%
-  mutate(rate_I  = as.numeric(I_local$Ii),
-         rate_Iz = as.numeric(I_local$Z.Ii),
-         rate_G  = as.numeric(Gi_local))
-```
-
-```{r sa-maps}
-# z-score breaks: ±1.65 (90%), ±1.96 (95%), ±2.58 (99%)
-breaks1 <- c(-1000, -2.58, -1.96, -1.65, 1.65, 1.96, 2.58, 1000)
-
-# diverging palette, reversed so high z = red
-MoranColours <- rev(brewer.pal(7, "RdBu"))
-
-tm_shape(study) +
-  tm_polygons(
-    fill = "rate_Iz",
-    col = NA,
-    fill.scale = tm_scale_intervals(values = MoranColours,
-                                    style = "fixed",
-                                    breaks = breaks1,
-                                    midpoint = NA),
-    fill.legend = tm_legend(title = "Local Moran's I (z-score)",
-                            position = tm_pos_out("right", "center",
-                                                  pos.v = "center")))
-
-tm_shape(study) +
-  tm_polygons(
-    fill = "rate_G",
-    col = NA,
-    fill.scale = tm_scale_intervals(values = MoranColours,
-                                    style = "fixed",
-                                    breaks = breaks1,
-                                    midpoint = NA),
-    fill.legend = tm_legend(title = "Gi* (z-score)",
-                            position = tm_pos_out("right", "center",
-                                                  pos.v = "center")))
-```
-
-🔧 EXPLAIN: hot spots in ..., cold spots in ...; Local Moran shows
-similarity (high-high OR low-low), Gi\* separates hot vs cold.
-
-<https://mgimond.github.io/Spatial/13_autocorrelation.html>
-
-Limitations: - calculating the neighbour is computationally intensive.
-Creates n\^2 matrix. - Weight matrix is crucial for running
-'spatially-lagged regression' or GWR - Global measures can mask local
-trends (although local versions deal with this to an extent) - Indices
-of spatial association can be a good summary of the system, but it's
-never possible to capture all complex spatial interactions in a single
-figure - Cannot compare if they have different zones - Finding where the
-clusters are **cannot** explain why are they there or can we explain
-what is happening.
 
 ## 3C. Explaining the pattern: regression
 
@@ -1468,48 +1172,6 @@ study %>%
 ```
 
 EXPLAIN
-
-### GWR (optional: if relationships may vary across space - non-stationarity)
-
-```{r reg-gwr, warning=FALSE}
-coords_xy <- st_coordinates(coordsW)
-study_gwr <- cbind(study, coords_xy)
-
-# adaptive bandwidth (proportion of nearest neighbours) chosen by cross validation
-GWRbandwidth <- gwr.sel(reg_formula,
-                        data = study_gwr,
-                        coords = cbind(study_gwr$X, study_gwr$Y),
-                        adapt = T)
-GWRbandwidth   # 🔧 EXPLAIN (🎯 B 감점 포인트!): proportion of nearest neighbours used in each local model (e.g. 0.015 ≈ 9 areas), chosen by cross validation
-
-gwr.model <- gwr(reg_formula,
-                 data = study_gwr,
-                 coords = cbind(study_gwr$X, study_gwr$Y),
-                 adapt = GWRbandwidth,
-                 hatmatrix = TRUE,
-                 se.fit = TRUE)
-gwr.model      # compare AICc with OLS
-
-results <- as.data.frame(gwr.model$SDF)
-names(results)    # 🔧 check exact names (log(x) becomes log.x.)
-
-study_gwr <- study_gwr %>%
-  mutate(coef_x1 = results$x1,                                  # 🔧
-         # significant if |coef| > 2 * standard error (~95%)
-         sig_x1  = abs(results$x1) - 2 * results$x1_se)          # 🔧
-
-tm_shape(study_gwr) +
-  tm_polygons("coef_x1",
-              col = NA,
-              fill.scale = tm_scale_intervals(values = "brewer.rd_bu", midpoint = 0),
-              fill.legend = tm_legend(title = "GWR coefficient: x1")) +
-tm_shape(study_gwr %>% filter(sig_x1 > 0)) +
-  tm_borders(col = "black", lwd = 1)          # outline = significant areas
-```
-
-🔧 EXPLAIN: where the relationship is stronger/weaker and why that
-matters for policy. Limitation: few observations per local model,
-multiple testing, multiscale GWR not used.
 
 ## 3.2 Final map
 
